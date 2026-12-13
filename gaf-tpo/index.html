@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GAF EverGuard TPO Commercial Roof Estimator</title>
+<style>
+  :root {
+    --bg: #f4f5f7; --card: #ffffff; --ink: #1f2933; --muted: #5f6b76;
+    --line: #d9dee3; --accent: #2f4a5c; --accent2: #e8eef2; --warn: #8a5a00; --warnbg: #fff6e0;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  header { background: var(--accent); color: #fff; padding: 18px 16px; }
+  header h1 { margin: 0; font-size: 1.35rem; font-weight: 700; }
+  header p { margin: 4px 0 0; opacity: .85; font-size: .9rem; }
+  header a.back { color: #fff; opacity: .8; font-size: .8rem; text-decoration: underline; display: inline-block; margin-bottom: 6px; }
+  main { max-width: 1100px; margin: 0 auto; padding: 12px; display: grid; gap: 12px; }
+  @media (min-width: 900px) { main { grid-template-columns: 1.1fr .9fr; align-items: start; } .full { grid-column: 1 / -1; } }
+  section.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
+  h2 { font-size: 1.05rem; margin: 0 0 10px; color: var(--accent); border-bottom: 2px solid var(--accent2); padding-bottom: 6px; }
+  h3 { font-size: .95rem; margin: 14px 0 6px; }
+  .grid { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; }
+  .grid3 { display: grid; gap: 10px; grid-template-columns: 1fr 1fr 1fr; }
+  @media (max-width: 480px) { .grid3 { grid-template-columns: 1fr 1fr; } }
+  label { display: block; font-size: .85rem; color: var(--muted); margin-bottom: 3px; }
+  input[type=number], input[type=text], input[type=date], select, textarea {
+    width: 100%; font-size: 16px; padding: 9px 10px; border: 1px solid #c3cbd2; border-radius: 7px; background: #fff; color: var(--ink); }
+  input:focus, select:focus { outline: 2px solid #7fa3b8; border-color: #7fa3b8; }
+  .field { min-width: 0; }
+  .hint { font-size: .78rem; color: var(--muted); margin-top: 3px; }
+  .unverified { color: var(--warn); }
+  .check { display: flex; align-items: center; gap: 8px; font-size: .95rem; padding: 6px 0; color: var(--ink); }
+  .check input { width: 20px; height: 20px; flex: none; }
+  .seg { display: inline-flex; flex-wrap: wrap; border: 1px solid #c3cbd2; border-radius: 7px; overflow: hidden; margin-bottom: 10px; max-width: 100%; }
+  .seg button { border: 0; background: #fff; padding: 9px 14px; font-size: .95rem; cursor: pointer; color: var(--ink); }
+  .seg button.on { background: var(--accent); color: #fff; }
+  table { width: 100%; border-collapse: collapse; font-size: .93rem; }
+  th, td { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: .8rem; color: var(--muted); font-weight: 600; }
+  td.num, th.num { text-align: right; white-space: nowrap; }
+  tr.sec td { background: var(--accent2); color: var(--accent); font-weight: 700; font-size: .82rem; letter-spacing: .02em; text-transform: uppercase; }
+  .sections td { padding: 4px 3px; }
+  .sections input { padding: 7px; }
+  button.btn { border: 1px solid var(--accent); background: var(--accent); color: #fff; padding: 10px 14px; border-radius: 7px; font-size: .95rem; cursor: pointer; }
+  button.btn.secondary { background: #fff; color: var(--accent); }
+  button.btn.small { padding: 6px 10px; font-size: .85rem; }
+  button.link { border: 0; background: none; color: #a33; cursor: pointer; font-size: 1.1rem; padding: 4px 8px; }
+  .row-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .kv { display: flex; justify-content: space-between; gap: 8px; padding: 5px 0; border-bottom: 1px dashed var(--line); font-size: .93rem; }
+  .kv b { font-variant-numeric: tabular-nums; text-align: right; }
+  .big { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+  .big div { background: var(--accent2); border-radius: 8px; padding: 10px; }
+  .big span { display: block; font-size: .78rem; color: var(--muted); }
+  .big b { font-size: 1.3rem; }
+  .note { background: var(--warnbg); color: var(--warn); border-radius: 7px; padding: 8px 10px; font-size: .85rem; margin-top: 8px; }
+  .note.info { background: var(--accent2); color: var(--accent); }
+  details { margin-top: 8px; }
+  summary { cursor: pointer; color: var(--accent); font-weight: 600; font-size: .92rem; }
+  .total { font-size: 1.15rem; font-weight: 700; }
+  .sticky-bar { display: none; }
+  .tblwrap { overflow-x: auto; }
+  @media (max-width: 899px) {
+    .sticky-bar { display: flex; position: sticky; bottom: 0; z-index: 5; background: var(--accent); color: #fff;
+      justify-content: space-between; gap: 10px; padding: 10px 14px; font-size: .95rem; box-shadow: 0 -2px 6px rgba(0,0,0,.15); }
+  }
+  footer { max-width: 1100px; margin: 0 auto; padding: 10px 14px 30px; font-size: .8rem; color: var(--muted); }
+  #printDoc { display: none; }
+
+  @media print {
+    @page { margin: 0.6in; }
+    body { background: #fff; font-size: 11pt; }
+    header, main, footer, .sticky-bar { display: none !important; }
+    #printDoc { display: block; color: #000; }
+    #printDoc h1 { font-size: 18pt; margin: 0 0 2px; }
+    #printDoc .sub { color: #444; margin: 0 0 12px; }
+    #printDoc .meta { width: 100%; margin-bottom: 14px; }
+    #printDoc .meta td { border: 0; padding: 3px 6px 3px 0; }
+    #printDoc .meta td.k { color: #444; width: 110px; }
+    #printDoc h2 { font-size: 13pt; margin: 16px 0 6px; border-bottom: 1px solid #999; color: #000; }
+    #printDoc table.items td, #printDoc table.items th { border-bottom: 1px solid #ccc; padding: 5px 4px; }
+    #printDoc .right { text-align: right; }
+    #printDoc .grand td { font-weight: 700; font-size: 12pt; border-top: 2px solid #000; }
+    #printDoc .small { font-size: 9pt; color: #444; margin-top: 14px; }
+    #printDoc ul { margin: 4px 0 0 18px; padding: 0; }
+    #printDoc .sig { margin-top: 30px; display: flex; gap: 40px; }
+    #printDoc .sig div { flex: 1; border-top: 1px solid #000; padding-top: 4px; font-size: 9pt; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="../">&larr; Atlas Pinnacle Pristine estimator</a>
+  <h1>GAF EverGuard TPO Commercial Roof Estimator</h1>
+  <p>Low-slope single-ply takeoff &middot; membrane, insulation, fasteners, adhesives, flashings and pricing</p>
+</header>
+
+<main>
+  <!-- LEFT COLUMN: INPUTS -->
+  <div style="display:grid; gap:12px; min-width:0;">
+
+    <section class="card">
+      <h2>1. Project</h2>
+      <div class="grid">
+        <div class="field"><label for="projectName">Project name</label><input type="text" id="projectName" data-k="projectName" placeholder="e.g. Warehouse re-roof, Bldg A"></div>
+        <div class="field"><label for="customerName">Customer name</label><input type="text" id="customerName" data-k="customerName"></div>
+        <div class="field"><label for="address">Job address</label><input type="text" id="address" data-k="address"></div>
+        <div class="field"><label for="estDate">Date</label><input type="date" id="estDate" data-k="estDate"></div>
+        <div class="field"><label for="preparedBy">Prepared by (optional)</label><input type="text" id="preparedBy" data-k="preparedBy"></div>
+        <div class="field"><label for="membraneColor">Membrane color (optional)</label><input type="text" id="membraneColor" data-k="membraneColor" placeholder="e.g. White"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>2. Roof area &amp; building</h2>
+      <div class="seg" role="tablist">
+        <button type="button" id="modeSqft" data-mode="sqft">Total sq ft</button>
+        <button type="button" id="modeSections" data-mode="sections">Sections (L &times; W)</button>
+      </div>
+      <div id="sqftBox">
+        <div class="field"><label for="roofSqFt">Roof area (sq ft, deck level, flat roof surface)</label>
+          <input type="number" id="roofSqFt" data-k="roofSqFt" min="0" step="1" inputmode="decimal"></div>
+      </div>
+      <div id="sectionsBox" hidden>
+        <table class="sections">
+          <thead><tr><th>Section</th><th>Length (ft)</th><th>Width (ft)</th><th class="num">Sq ft</th><th></th></tr></thead>
+          <tbody id="sectionsBody"></tbody>
+        </table>
+        <div class="row-actions"><button type="button" class="btn secondary small" id="addSection">+ Add section</button></div>
+      </div>
+      <div class="kv" style="margin-top:10px;"><span>Roof area</span><b id="roofAreaOut">&ndash;</b></div>
+
+      <h3>Building &amp; perimeter</h3>
+      <div class="grid3">
+        <div class="field"><label for="perimeterLF">Roof perimeter (LF)</label><input type="number" id="perimeterLF" data-k="perimeterLF" min="0" step="1" inputmode="decimal"></div>
+        <div class="field"><label for="bldgHeight">Eave / building height (ft)</label><input type="number" id="bldgHeight" data-k="bldgHeight" min="0" step="1" inputmode="decimal"></div>
+        <div class="field"><label for="bldgWidth">Least building width (ft)</label><input type="number" id="bldgWidth" data-k="bldgWidth" min="0" step="1" inputmode="decimal" placeholder="auto"></div>
+        <div class="field"><label for="corners">Roof corners</label><input type="number" id="corners" data-k="corners" min="0" step="1" inputmode="numeric"></div>
+        <div class="field"><label for="zoneOverride">Perimeter zone width (ft)</label><input type="number" id="zoneOverride" data-k="zoneOverride" min="0" step="0.5" inputmode="decimal" placeholder="auto"></div>
+      </div>
+      <div class="hint">Perimeter/corner zone width = the smaller of 0.1 &times; least building width or 0.4 &times; building height, minimum 4 ft (GAF mechanically attached manual, Table K / L). Least width is worked out from area and perimeter when blank (rectangular roof). Enter a value to override.</div>
+      <div class="kv" style="margin-top:8px;"><span>Zones</span><b id="zoneOut">&ndash;</b></div>
+    </section>
+
+    <section class="card">
+      <h2>3. Membrane &amp; attachment</h2>
+      <div class="grid3">
+        <div class="field"><label for="product">Membrane</label>
+          <select id="product" data-k="product"><option value="tpo">EverGuard TPO</option><option value="extreme">EverGuard Extreme TPO</option></select></div>
+        <div class="field"><label for="thickness">Thickness (mil)</label><select id="thickness" data-k="thickness"></select></div>
+        <div class="field"><label for="rollWidth">Roll width (ft)</label><select id="rollWidth" data-k="rollWidth"></select></div>
+        <div class="field"><label for="waste">Membrane waste (%)</label><input type="number" id="waste" data-k="waste" min="0" step="0.5" inputmode="decimal"></div>
+      </div>
+      <div class="hint" id="membraneHint"></div>
+
+      <h3>Attachment method</h3>
+      <div class="seg" role="tablist">
+        <button type="button" data-att="ma" id="attMa">Mechanically attached</button>
+        <button type="button" data-att="fa" id="attFa">Fully adhered</button>
+        <button type="button" data-att="iw" id="attIw">Induction welded</button>
+      </div>
+      <div class="field"><label for="deck">Deck type</label><select id="deck" data-k="deck"></select></div>
+      <div class="hint" id="deckHint"></div>
+
+      <div id="maBox">
+        <h3>Membrane fastener spacing (inches on center, along each fastener row)</h3>
+        <div class="grid3">
+          <div class="field"><label for="spField">Field</label><input type="number" id="spField" data-k="spField" min="1" step="1" inputmode="decimal"></div>
+          <div class="field"><label for="spPerim">Perimeter</label><input type="number" id="spPerim" data-k="spPerim" min="1" step="1" inputmode="decimal"></div>
+          <div class="field"><label for="spCorner">Corner</label><input type="number" id="spCorner" data-k="spCorner" min="1" step="1" inputmode="decimal"></div>
+        </div>
+        <div class="hint">Defaults follow GAF Table G / I for the deck above. Perimeter and corner zones use half-width sheets (about 5 ft for 10 ft rolls), which doubles the fastener density at the same spacing. Over 60 ft building height the app tightens perimeter and corner spacing by one third (GAF: enhance 50%). FM-rated assemblies usually need more, so check RoofNav.</div>
+        <div class="check"><input type="checkbox" id="baseSecure" data-k="baseSecure"><label for="baseSecure" style="margin:0;">Secure field membrane at base of walls and curbs with plates</label></div>
+        <div class="field" style="max-width:240px;"><label for="baseSpacing">Base securement spacing (in. o.c.)</label><input type="number" id="baseSpacing" data-k="baseSpacing" min="1" step="1" inputmode="decimal"><div class="hint unverified">12 in. default, unverified</div></div>
+      </div>
+
+      <div id="faBox">
+        <h3>Bonding adhesive (flashings in every system; the field too when fully adhered)</h3>
+        <div class="field" style="max-width:420px;"><label for="adhesive">Adhesive</label>
+          <select id="adhesive" data-k="adhesive">
+            <option value="lowvoc">EverGuard TPO Low VOC Bonding Adhesive (100-120 sq ft/gal)</option>
+            <option value="sba1121">EverGuard TPO SBA 1121 Bonding Adhesive (50-70 sq ft/gal)</option>
+            <option value="wb181">EverGuard WB 181 water-based Bonding Adhesive</option>
+          </select></div>
+        <div class="hint">Applied to both the substrate and the back of the membrane. Coverage is per gallon of bonded membrane. Defaults use the low end of GAF's range.</div>
+      </div>
+      <div id="iwBox" hidden>
+        <div class="hint" style="margin-top:6px;">Induction welded: the top insulation layer (or cover board) is secured with 3 in. Drill-Tec RhinoBond plates and fasteners, and the membrane is welded to the plates. Quantities use GAF induction-welded Table F (steel / concrete). Counts per board are in the insulation fastening pattern below.</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>4. Insulation &amp; cover board</h2>
+      <div class="grid3">
+        <div class="field"><label for="insLayers">Polyiso layers</label>
+          <select id="insLayers" data-k="insLayers"><option>0</option><option>1</option><option>2</option><option>3</option></select></div>
+        <div class="field"><label for="boardSize">Board size</label>
+          <select id="boardSize" data-k="boardSize"><option value="4x8">4 ft &times; 8 ft</option><option value="4x4">4 ft &times; 4 ft</option></select></div>
+        <div class="field"><label for="insWaste">Insulation waste (%)</label><input type="number" id="insWaste" data-k="insWaste" min="0" step="0.5" inputmode="decimal"></div>
+        <div class="field" id="insT1Box"><label for="insT1">Layer 1 thickness (in.)</label><select id="insT1" data-k="insT1"></select></div>
+        <div class="field" id="insT2Box"><label for="insT2">Layer 2 thickness (in.)</label><select id="insT2" data-k="insT2"></select></div>
+        <div class="field" id="insT3Box"><label for="insT3">Layer 3 thickness (in.)</label><select id="insT3" data-k="insT3"></select></div>
+      </div>
+      <div class="hint">EnergyGuard polyiso. R-values are GAF's published LTTR (15-year time-weighted) values; GAF recommends two layers with staggered joints.</div>
+      <div class="grid3" style="margin-top:10px;">
+        <div class="field"><label for="coverBoard">Cover board</label>
+          <select id="coverBoard" data-k="coverBoard"><option value="none">None</option><option value="hd">EnergyGuard HD polyiso</option><option value="gypsum">Gypsum (DensDeck-type)</option></select></div>
+        <div class="field"><label for="cbThk">Cover board thickness (in.)</label><input type="number" id="cbThk" data-k="cbThk" min="0" step="0.125" inputmode="decimal"></div>
+        <div class="field"><label for="otherStack">Other stack below insulation (in.)</label><input type="number" id="otherStack" data-k="otherStack" min="0" step="0.125" inputmode="decimal"><div class="hint">Vapor retarder, fire board, etc. Adds to fastener length.</div></div>
+        <div class="field"><label for="insAttach">Insulation attachment</label>
+          <select id="insAttach" data-k="insAttach"><option value="fasteners">Fasteners &amp; 3 in. plates</option><option value="adhesive">Foam adhesive (OlyBond / LRF)</option></select></div>
+        <div class="field"><label for="taperedSF">Tapered insulation allowance (sq ft)</label><input type="number" id="taperedSF" data-k="taperedSF" min="0" step="1" inputmode="decimal"></div>
+      </div>
+
+      <details>
+        <summary>Insulation fastening pattern (fasteners per board)</summary>
+        <div class="field" style="max-width:420px; margin-top:8px;"><label for="insPattern">Pattern preset</label>
+          <select id="insPattern" data-k="insPattern">
+            <option value="gaf">GAF minimum (mech. attached Table E)</option>
+            <option value="fm">FM-style heavier pattern (typical; confirm in RoofNav)</option>
+            <option value="custom">Custom</option>
+          </select></div>
+        <table style="margin-top:8px;">
+          <thead><tr><th>Board</th><th>Field</th><th>Perimeter</th><th>Corner</th></tr></thead>
+          <tbody>
+            <tr><td>4 &times; 4</td><td><input type="number" data-k="i44F" min="0" step="1" inputmode="numeric"></td><td><input type="number" data-k="i44P" min="0" step="1" inputmode="numeric"></td><td><input type="number" data-k="i44C" min="0" step="1" inputmode="numeric"></td></tr>
+            <tr><td>4 &times; 8</td><td><input type="number" data-k="i48F" min="0" step="1" inputmode="numeric"></td><td><input type="number" data-k="i48P" min="0" step="1" inputmode="numeric"></td><td><input type="number" data-k="i48C" min="0" step="1" inputmode="numeric"></td></tr>
+          </tbody>
+        </table>
+        <div class="hint" style="margin-top:6px;">Used for every insulation layer and the cover board. GAF Table E: 4 per 4&times;4 board and 5 per 4&times;8 board in all zones for mechanically attached systems (non-FM). The heavier preset uses counts from GAF's suggested-pattern chart; which count goes in which zone is a typical default, not a listing.</div>
+        <div id="rbRows">
+          <h3>RhinoBond plates per board (induction welded top layer, building up to 60 ft)</h3>
+          <table>
+            <thead><tr><th>Board</th><th>Field</th><th>Perimeter</th><th>Corner</th></tr></thead>
+            <tbody>
+              <tr><td>4 &times; 4</td><td><input type="number" data-k="r44F" min="0" step="1" inputmode="numeric"></td><td><input type="number" data-k="r44P" min="0" step="1" inputmode="numeric"></td><td><input type="number" data-k="r44C" min="0" step="1" inputmode="numeric"></td></tr>
+              <tr><td>4 &times; 8</td><td><input type="number" data-k="r48F" min="0" step="1" inputmode="numeric"></td><td><input type="number" data-k="r48P" min="0" step="1" inputmode="numeric"></td><td><input type="number" data-k="r48C" min="0" step="1" inputmode="numeric"></td></tr>
+            </tbody>
+          </table>
+          <div class="hint">GAF induction-welded Table F. Buildings 61-100 ft use GAF's higher counts automatically (4&times;8: 6 / 9 / 12).</div>
+        </div>
+      </details>
+
+      <h3>Fastener length</h3>
+      <div class="grid">
+        <div class="field"><label for="insFastLen">Insulation fastener length</label><select id="insFastLen" data-k="insFastLen"></select></div>
+        <div class="field" id="memFastLenBox"><label for="memFastLen">Membrane fastener length</label><select id="memFastLen" data-k="memFastLen"></select></div>
+      </div>
+      <div id="fastGuide"></div>
+    </section>
+
+    <section class="card">
+      <h2>5. Perimeter, flashings &amp; penetrations</h2>
+      <h3>Edge metal &amp; walls</h3>
+      <div class="grid3">
+        <div class="field"><label for="edgeMetalLF">Drip edge / gravel stop (LF)</label><input type="number" id="edgeMetalLF" data-k="edgeMetalLF" min="0" step="1" inputmode="decimal"></div>
+        <div class="field"><label for="copingLF">Coping (LF)</label><input type="number" id="copingLF" data-k="copingLF" min="0" step="1" inputmode="decimal"></div>
+        <div class="field"><label for="counterLF">Counterflashing (LF)</label><input type="number" id="counterLF" data-k="counterLF" min="0" step="1" inputmode="decimal"></div>
+        <div class="field"><label for="parapetLF">Parapet / wall flashing (LF)</label><input type="number" id="parapetLF" data-k="parapetLF" min="0" step="1" inputmode="decimal"></div>
+        <div class="field"><label for="parapetH">Parapet / wall height (ft)</label><input type="number" id="parapetH" data-k="parapetH" min="0" step="0.25" inputmode="decimal"></div>
+        <div class="field"><label for="otherTermLF">Other termination LF</label><input type="number" id="otherTermLF" data-k="otherTermLF" min="0" step="1" inputmode="decimal"><div class="hint">Walls/equipment flashed but not counted above</div></div>
+      </div>
+      <div class="hint">Wall flashing area = LF &times; (height + extra width for the base turn and the termination lap). Termination bar covers parapet, curb and other termination LF. GAF requires counterflashing or cap flashing (not exposed bar) for extended-length guarantees.</div>
+
+      <h3>Curbs &amp; penetrations</h3>
+      <div class="grid3">
+        <div class="field"><label for="curbs">Curbs (count)</label><input type="number" id="curbs" data-k="curbs" min="0" step="1" inputmode="numeric"></div>
+        <div class="field"><label for="curbL">Curb length (ft)</label><input type="number" id="curbL" data-k="curbL" min="0" step="0.5" inputmode="decimal"></div>
+        <div class="field"><label for="curbW">Curb width (ft)</label><input type="number" id="curbW" data-k="curbW" min="0" step="0.5" inputmode="decimal"></div>
+        <div class="field"><label for="curbH">Curb height (ft)</label><input type="number" id="curbH" data-k="curbH" min="0" step="0.25" inputmode="decimal"></div>
+        <div class="field"><label for="boots">Pipe / vent boots (pre-molded)</label><input type="number" id="boots" data-k="boots" min="0" step="1" inputmode="numeric"></div>
+        <div class="field"><label for="splitBoots">Split pipe boots</label><input type="number" id="splitBoots" data-k="splitBoots" min="0" step="1" inputmode="numeric"></div>
+        <div class="field"><label for="pitchPans">Pitch pans / sealer pockets</label><input type="number" id="pitchPans" data-k="pitchPans" min="0" step="1" inputmode="numeric"></div>
+        <div class="field"><label for="drains">Roof drains</label><input type="number" id="drains" data-k="drains" min="0" step="1" inputmode="numeric"></div>
+        <div class="field"><label for="scuppers">Scuppers</label><input type="number" id="scuppers" data-k="scuppers" min="0" step="1" inputmode="numeric"></div>
+        <div class="field"><label for="insideCorners">Inside corners (extra)</label><input type="number" id="insideCorners" data-k="insideCorners" min="0" step="1" inputmode="numeric"></div>
+        <div class="field"><label for="outsideCorners">Outside corners (extra)</label><input type="number" id="outsideCorners" data-k="outsideCorners" min="0" step="1" inputmode="numeric"></div>
+        <div class="field"><label for="otherFlashSF">Other flashing (sq ft)</label><input type="number" id="otherFlashSF" data-k="otherFlashSF" min="0" step="1" inputmode="decimal"></div>
+      </div>
+      <div class="hint">Curb corners (4 per curb) are added to the universal corners automatically. The extra inside / outside fields are for parapet and wall corners.</div>
+
+      <h3>Walkways, seams &amp; sealants</h3>
+      <div class="grid3">
+        <div class="field"><label for="walkwayLF">Walkway pad (LF)</label><input type="number" id="walkwayLF" data-k="walkwayLF" min="0" step="1" inputmode="decimal"></div>
+        <div class="field"><label for="extraTapeLF">Extra cover tape (LF)</label><input type="number" id="extraTapeLF" data-k="extraTapeLF" min="0" step="1" inputmode="decimal"></div>
+        <div class="field"><label for="cutEdgeLF">Cut-edge sealant (LF)</label><input type="number" id="cutEdgeLF" data-k="cutEdgeLF" min="0" step="1" inputmode="decimal" placeholder="auto"></div>
+      </div>
+      <div class="check"><input type="checkbox" id="tjoints" data-k="tjoints"><label for="tjoints" style="margin:0;">T-joint cover patches (GAF: 60, 70 and 80 mil; not needed on 50 mil Extreme)</label></div>
+      <div class="check"><input type="checkbox" id="primerless" data-k="primerless"><label for="primerless" style="margin:0;">Use primerless cover tape (no primer)</label></div>
+      <div class="hint">Cut-edge sealant LF defaults to termination LF plus edge-metal LF. Cover tape (6 in. &times; 100 ft) strips in edge metal flanges, plus any extra LF you enter.</div>
+    </section>
+
+    <section class="card">
+      <h2>6. Tear-off &amp; existing roof</h2>
+      <div class="grid3">
+        <div class="field"><label for="layers">Existing layers to tear off</label><input type="number" id="layers" data-k="layers" min="0" step="1" inputmode="numeric"></div>
+        <div class="field"><label for="wetPct">Wet insulation replacement (% of roof)</label><input type="number" id="wetPct" data-k="wetPct" min="0" step="1" inputmode="decimal"></div>
+      </div>
+      <div class="hint">Wet insulation is an allowance only. Confirm with a moisture survey (core cuts, infrared or nuclear).</div>
+    </section>
+
+    <section class="card">
+      <h2>7. Product coverage settings</h2>
+      <details>
+        <summary>Edit any spec or assumption (advanced)</summary>
+        <div class="hint" style="margin:6px 0;">Defaults come from GAF data sheets and manuals unless marked <span class="unverified">unverified</span>. See the README for sources.</div>
+        <div class="grid3" id="settingsGrid"></div>
+      </details>
+    </section>
+
+    <section class="card">
+      <h2>8. Pricing (optional)</h2>
+      <div class="hint" style="margin-bottom:8px;">All prices are blank placeholders. Enter your own costs. Material prices are per unit shown. Lines with a zero quantity are ignored.</div>
+      <div class="grid3" id="priceGrid"></div>
+      <h3>Labor &amp; other costs</h3>
+      <div class="grid3">
+        <div class="field"><label for="pLabor">Install labor ($/square)</label><input type="number" id="pLabor" data-k="pLabor" min="0" step="0.01" inputmode="decimal" placeholder="$ / sq"></div>
+        <div class="field"><label for="pFlashLF">Flashing / detail labor ($/LF wall &amp; curb)</label><input type="number" id="pFlashLF" data-k="pFlashLF" min="0" step="0.01" inputmode="decimal" placeholder="$ / LF"></div>
+        <div class="field"><label for="pTearoff">Tear-off ($/square/layer)</label><input type="number" id="pTearoff" data-k="pTearoff" min="0" step="0.01" inputmode="decimal" placeholder="$ / sq / layer"></div>
+        <div class="field"><label for="pWet">Wet insulation R&amp;R ($/sq ft)</label><input type="number" id="pWet" data-k="pWet" min="0" step="0.01" inputmode="decimal" placeholder="$ / sq ft"></div>
+        <div class="field"><label for="pDisposal">Disposal / dumpsters ($ flat)</label><input type="number" id="pDisposal" data-k="pDisposal" min="0" step="0.01" inputmode="decimal" placeholder="$"></div>
+        <div class="field"><label for="pEquip">Equipment / crane ($ flat)</label><input type="number" id="pEquip" data-k="pEquip" min="0" step="0.01" inputmode="decimal" placeholder="$"></div>
+        <div class="field"><label for="pPermit">Permit ($ flat)</label><input type="number" id="pPermit" data-k="pPermit" min="0" step="0.01" inputmode="decimal" placeholder="$"></div>
+        <div class="field"><label for="pOther">Other costs ($ flat)</label><input type="number" id="pOther" data-k="pOther" min="0" step="0.01" inputmode="decimal" placeholder="$"></div>
+        <div class="field"><label for="matTax">Material sales tax (%)</label><input type="number" id="matTax" data-k="matTax" min="0" step="0.01" inputmode="decimal" placeholder="0"></div>
+        <div class="field"><label for="warranty">GAF guarantee</label>
+          <select id="warranty" data-k="warranty">
+            <option value="none">None / not selected</option>
+            <option value="system">EverGuard System Pledge NDL (up to 20 yr)</option>
+            <option value="diamond">EverGuard Diamond Pledge NDL (25 / 30 / 35 yr)</option>
+            <option value="other">Other guarantee</option>
+          </select></div>
+        <div class="field"><label for="pWarranty">Guarantee fee ($ flat)</label><input type="number" id="pWarranty" data-k="pWarranty" min="0" step="0.01" inputmode="decimal" placeholder="$"></div>
+        <div class="field"><label for="margin">Overhead &amp; profit margin (%)</label><input type="number" id="margin" data-k="margin" min="0" max="99" step="0.5" inputmode="decimal" placeholder="0"></div>
+      </div>
+      <div class="hint">Margin is applied to cost: price = cost &divide; (1 &minus; margin). Guarantee availability depends on GAF eligibility, the contractor's certification level and the system (see README). The fee is entered by you.</div>
+      <div class="check"><input type="checkbox" id="showPricingOnPrint" data-k="showPricingOnPrint"><label for="showPricingOnPrint" style="margin:0;">Show price breakdown on the printed estimate (otherwise only the total shows)</label></div>
+    </section>
+  </div>
+
+  <!-- RIGHT COLUMN: RESULTS -->
+  <div style="display:grid; gap:12px; min-width:0;">
+    <section class="card" id="resultsCard">
+      <h2>Material list</h2>
+      <div class="big">
+        <div><span>Roof squares</span><b id="outSquares">&ndash;</b></div>
+        <div><span>Membrane rolls (field)</span><b id="outRolls">&ndash;</b></div>
+        <div><span>Insulation R-value (LTTR)</span><b id="outR">&ndash;</b></div>
+        <div><span>Welded seam LF (approx.)</span><b id="outSeam">&ndash;</b></div>
+      </div>
+      <div class="tblwrap">
+      <table id="matTable">
+        <thead><tr><th>Item</th><th>Product (GAF)</th><th class="num">Qty</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      </div>
+      <div id="notes"></div>
+    </section>
+
+    <section class="card" id="priceCard">
+      <h2>Pricing summary</h2>
+      <div id="priceOut"></div>
+    </section>
+
+    <section class="card">
+      <h2>Actions</h2>
+      <div class="row-actions" style="margin-top:0;">
+        <button type="button" class="btn" id="printBtn">Print / Save as PDF</button>
+        <button type="button" class="btn secondary" id="resetBtn">Reset all</button>
+      </div>
+      <div class="hint" style="margin-top:6px;">Inputs are saved automatically in this browser. Quantities are planning takeoffs: verify against field measurements, the current GAF manuals, FM RoofNav listings, local code and the deck pull-out test.</div>
+    </section>
+  </div>
+</main>
+
+<div class="sticky-bar"><span id="sbLeft"></span><span id="sbTotal"></span></div>
+
+<footer>Built for estimating GAF EverGuard&reg; TPO single-ply roof systems. Product names are trademarks of their owners. Not affiliated with GAF. Specs are from GAF data sheets and manuals current when this tool was written; always confirm with the current GAF documents.</footer>
+
+<div id="printDoc"></div>
+<script>
+(function () {
+  "use strict";
+
+  var STORE_KEY = "gafEverGuardTpoEstimator.v1";
+
+  // ---------- reference data (see README for sources) ----------
+  var LTTR = [[1.0,5.7],[1.2,6.8],[1.5,8.6],[1.75,10.0],[2.0,11.4],[2.2,12.6],[2.3,13.2],[2.5,14.4],[2.6,15.0],[2.8,16.2],
+              [3.0,17.4],[3.2,18.6],[3.5,20.5],[3.7,21.7],[4.0,23.6],[4.3,25.4],[4.5,26.6],[4.6,27.1]];
+  var FAST_LENGTHS = [1.25, 1.625, 2.25, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 16, 18, 20, 22, 24];
+  var THICK = { tpo: ["45", "60", "80"], extreme: ["50", "60", "70", "80"] };
+  var ROLLW = { tpo: ["12", "10", "8", "6", "5"], extreme: ["10", "5"] };
+  var GUARANTEE = { tpo: { "45": 20, "60": 25, "80": 30 }, extreme: { "50": 25, "60": 30, "70": 30, "80": 35 } };
+
+  // pen = penetration (in.), through = fastener must pass through deck, thk = deck thickness (in.)
+  // s10 / s12 = membrane fastener spacing (in. o.c.) for 10 ft / 12 ft wide sheets (null = not listed)
+  var DECKS = {
+    steel22:   { label: "Steel deck, 22 ga (33 ksi), 450 lb pull-out", s10: 12, s12: 9, pen: 0.75, through: true, thk: 0.03,
+                 memF: "Drill-Tec XHD #15", memP: "2-3/8 in. barbed XHD seam plate", insF: "Drill-Tec #12 / HD #14", note: "GAF Table G / I. Fastener must go 3/4 in. through the deck." },
+    steel22hs: { label: "Steel deck, 22 ga high-strength (80 ksi), 450 lb", s10: 12, s12: 9, pen: 0.75, through: true, thk: 0.03,
+                 memF: "Drill-Tec XHD #15 or SXHD #21", memP: "2-3/4 in. barbed SXHD seam plate", insF: "Drill-Tec #12 / HD #14", note: "GAF Table G / I. Use SXHD (#21) where 750 lb pull-out is needed (18 in. o.c. at 10 ft)." },
+    steel24:   { label: "Steel deck, 24-26 ga (needs GAF approval), 350 lb", s10: 6, s12: null, pen: 0.75, through: true, thk: 0.02,
+                 memF: "Drill-Tec XHD #15 or HD #14", memP: "2-3/8 in. barbed XHD seam plate", insF: "Drill-Tec XHD #15", note: "GAF Table G: 24-26 ga decks require approval from GAF Design Services." },
+    plank2:    { label: "Wood plank, 2 in. nominal, 800 lb", s10: 18, s12: null, pen: 1, through: false, thk: 0,
+                 memF: "Drill-Tec HD #14 or XHD #15", memP: "2-3/8 in. barbed XHD seam plate", insF: "Drill-Tec #12 / HD #14", note: "GAF Table G: 1 in. into the deck." },
+    plank1:    { label: "Wood plank, 1 in. nominal, 450 lb", s10: 12, s12: null, pen: 1, through: false, thk: 0,
+                 memF: "Drill-Tec HD #14 or XHD #15", memP: "2-3/8 in. barbed XHD seam plate", insF: "Drill-Tec #12 / HD #14", note: "GAF Table G: 1 in. into the deck." },
+    ply34:     { label: "Plywood / OSB, 3/4 in., 525 lb (pull test)", s10: 12, s12: null, pen: 0.75, through: true, thk: 0.75,
+                 memF: "Drill-Tec HD #14 or XHD #15", memP: "2-3/8 in. barbed XHD seam plate", insF: "Drill-Tec #12 / HD #14", note: "GAF Table G: pull test required." },
+    ply1532:   { label: "Plywood / OSB, 15/32 in., 400 lb", s10: 12, s12: null, pen: 0.75, through: true, thk: 0.47,
+                 memF: "Drill-Tec HD #14 or XHD #15", memP: "2-3/8 in. barbed XHD seam plate", insF: "Drill-Tec #12 / HD #14", note: "GAF Table H: 400 lb pull-out gives 12 in. o.c. (lower pull-out needs tighter spacing)." },
+    concrete:  { label: "Structural concrete (2,500 psi min), 600 lb", s10: 12, s12: 12, pen: 1, through: false, thk: 0,
+                 memF: "Drill-Tec HD #14 or CD-10", memP: "2-3/4 in. barbed SXHD seam plate", insF: "Drill-Tec CD-10 / HD #14", note: "GAF Table F / I: thread 1 in. into the deck. The 10 ft spacing for concrete is not confirmed here (12 in. is from the 12 ft table); verify in the manual." }
+  };
+
+  var SETTINGS = [
+    ["rollLen", "Roll length (ft)", "100", 1, "GAF data sheet: all widths are 100 ft long", false],
+    ["lapMA", "Side lap, mech. attached (in.)", "6", 0.5, "GAF detail 102A shows a 6 in. lap with a 1.5 in. machine weld", false],
+    ["lapFA", "Side lap, adhered / induction welded (in.)", "3", 0.5, "3 in. default, unverified", true],
+    ["flashRollSF", "Flashing membrane sq ft per roll", "500", 1, "5 ft x 100 ft roll (GAF data sheet roll size)", false],
+    ["flashExtra", "Wall / curb flashing extra width (ft)", "1", 0.25, "Base turn plus termination lap. Shop rule, unverified", true],
+    ["flashWaste", "Flashing waste (%)", "10", 0.5, "10% default, unverified", true],
+    ["fastOverage", "Fastener & plate overage (%)", "3", 0.5, "3% default, unverified", true],
+    ["covLowVoc", "Low VOC adhesive coverage (sq ft/gal)", "100", 1, "GAF: 100-120 sq ft/gal of bonded membrane (low end used)", false],
+    ["cov1121", "SBA 1121 adhesive coverage (sq ft/gal)", "50", 1, "GAF: 50-70 sq ft/gal of bonded membrane (low end used)", false],
+    ["covWB", "WB 181 water-based coverage (sq ft/gal)", "100", 1, "Table text unclear in the manual; 100 is a placeholder, confirm on the WB 181 data sheet", true],
+    ["adhPail", "Adhesive pail size (gal)", "5", 1, "GAF 5 gal pails", false],
+    ["foamSqUnit", "Foam adhesive coverage (squares per unit)", "30", 1, "OlyBond500 / LRF M bag-in-box: up to 30 sq; cartridge case 6 sq; 15 gal drum 90 sq", false],
+    ["termLen", "Termination bar length (ft)", "10", 1, "Drill-Tec flat or lip bar, 10 ft per bar", false],
+    ["termSpacing", "Termination bar fastener spacing (in.)", "6", 1, "Bar is punched at 6 in. o.c. per the Drill-Tec guide", false],
+    ["edgeLen", "Edge metal piece length (ft)", "10", 1, "10 ft default, unverified", true],
+    ["copingLen", "Coping piece length (ft)", "10", 1, "10 ft default, unverified", true],
+    ["counterLen", "Counterflashing piece length (ft)", "10", 1, "10 ft default, unverified", true],
+    ["tapeRollLF", "Cover tape roll (LF)", "100", 1, "6 in. x 100 ft, 2 rolls per case", false],
+    ["tapeWaste", "Cover tape waste (%)", "5", 0.5, "5% default, unverified", true],
+    ["walkRollLF", "Walkway roll length (ft)", "50", 1, "34 in. x 50 ft, with a 6 in. gap between rolls", false],
+    ["cutEdgePerPint", "Cut-edge sealant (LF per pint)", "100", 1, "GAF: 100 LF per pint at a 1/8 in. bead", false],
+    ["runLen", "Typical sheet run length (ft)", "100", 1, "Used to estimate T-joints. Unverified", true],
+    ["tjPerRun", "T-joints per sheet run", "2", 0.5, "Two ends per run. Unverified rule of thumb", true],
+    ["patchPerCarton", "T-joint patches per carton", "100", 1, "4 in. x 4 in., 100 per carton", false],
+    ["primerLFgal", "Primer (LF of cover tape per gallon)", "150", 1, "Unverified; check the primer label", true],
+    ["wbLFtube", "Water Block sealant (LF termination per tube)", "30", 1, "Unverified", true],
+    ["wbPerDrain", "Water Block tubes per drain", "0.5", 0.1, "Unverified", true],
+    ["drainFlashSF", "Membrane flashing per drain (sq ft)", "16", 1, "Sump patch around each drain. Unverified", true],
+    ["pouchPerPocket", "Pourable sealer pouches per pocket", "1", 0.5, "0.53 gal pouch; use more for large pans. Unverified", true]
+  ];
+
+  var PRICES = [
+    ["memField", "Field membrane ($/roll)", "roll"], ["memFlash", "Flashing membrane ($/roll)", "roll"],
+    ["ins1", "Insulation layer 1 ($/board)", "board"], ["ins2", "Insulation layer 2 ($/board)", "board"], ["ins3", "Insulation layer 3 ($/board)", "board"],
+    ["cover", "Cover board ($/board)", "board"], ["tapered", "Tapered insulation ($/sq ft)", "sq ft"],
+    ["insFast", "Insulation fasteners ($/each)", "each"], ["insPlate", "3 in. insulation plates ($/each)", "each"],
+    ["memFast", "Membrane fasteners ($/each)", "each"], ["memPlate", "Barbed seam plates ($/each)", "each"], ["rbPlate", "RhinoBond plates ($/each)", "each"],
+    ["adhesive", "Bonding adhesive ($/5 gal pail)", "pail"], ["foam", "Foam adhesive ($/unit)", "unit"],
+    ["termBar", "Termination bar ($/10 ft)", "piece"], ["termAnchor", "Termination bar anchors ($/each)", "each"], ["waterBlock", "Water Block sealant ($/tube)", "tube"],
+    ["edgeMetal", "Drip edge / gravel stop ($/piece)", "piece"], ["coping", "Coping ($/piece)", "piece"], ["counter", "Counterflashing ($/piece)", "piece"],
+    ["boot", "Vent boot ($/each)", "each"], ["splitBoot", "Split pipe boot ($/each)", "each"], ["pocket", "Sealer pocket ($/each)", "each"], ["pourable", "Pourable sealer ($/pouch)", "pouch"],
+    ["drain", "Drain with flashing ($/each)", "each"], ["scupper", "Scupper ($/each)", "each"], ["corner", "Universal corner ($/each)", "each"],
+    ["walkway", "Walkway roll ($/roll)", "roll"], ["tape", "6 in. cover tape ($/roll)", "roll"], ["primer", "TPO primer ($/gal)", "gal"],
+    ["tjoint", "T-joint patches ($/each)", "each"], ["cutEdge", "Cut-edge sealant ($/pint)", "pint"], ["misc", "Other materials ($ flat)", "flat"]
+  ];
+
+  var DEFAULTS = {
+    projectName: "", customerName: "", address: "", estDate: "", preparedBy: "", membraneColor: "White",
+    mode: "sqft", roofSqFt: "", sections: [{ name: "Section 1", l: "", w: "" }],
+    perimeterLF: "", bldgHeight: "20", bldgWidth: "", corners: "4", zoneOverride: "",
+    product: "tpo", thickness: "60", rollWidth: "10", waste: "10", attachment: "ma", deck: "steel22",
+    spField: "12", spPerim: "12", spCorner: "12", baseSecure: true, baseSpacing: "12", adhesive: "lowvoc",
+    insLayers: "2", boardSize: "4x8", insWaste: "5", insT1: "2", insT2: "2", insT3: "2",
+    coverBoard: "hd", cbThk: "0.5", otherStack: "0", insAttach: "fasteners", taperedSF: "",
+    insPattern: "gaf", i44F: "4", i44P: "4", i44C: "4", i48F: "5", i48P: "5", i48C: "5",
+    r44F: "4", r44P: "4", r44C: "4", r48F: "6", r48P: "6", r48C: "8",
+    insFastLen: "auto", memFastLen: "auto",
+    edgeMetalLF: "", copingLF: "", counterLF: "", parapetLF: "", parapetH: "2", otherTermLF: "",
+    curbs: "", curbL: "4", curbW: "4", curbH: "1.5", boots: "", splitBoots: "", pitchPans: "", drains: "", scuppers: "",
+    insideCorners: "", outsideCorners: "", otherFlashSF: "", walkwayLF: "", extraTapeLF: "", cutEdgeLF: "",
+    tjoints: true, primerless: false, layers: "1", wetPct: "0",
+    prices: {},
+    pLabor: "", pFlashLF: "", pTearoff: "", pWet: "", pDisposal: "", pEquip: "", pPermit: "", pOther: "", matTax: "",
+    warranty: "none", pWarranty: "", margin: "", showPricingOnPrint: false
+  };
+  SETTINGS.forEach(function (x) { DEFAULTS[x[0]] = x[2]; });
+
+  // ---------- helpers ----------
+  function num(v) { var n = parseFloat(v); return isFinite(n) && n > 0 ? n : 0; }
+  function ceilSafe(x) { return x <= 1e-9 ? 0 : Math.ceil(x - 1e-9); }
+  function fmt(n, d) { d = d === undefined ? 0 : d; return n.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }); }
+  function money(n) { return n.toLocaleString("en-US", { style: "currency", currency: "USD" }); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function lenLabel(x) {
+    var w = Math.floor(x + 1e-9), f = x - w, s = "";
+    var map = { "0.25": "1/4", "0.5": "1/2", "0.625": "5/8", "0.375": "3/8", "0.75": "3/4" };
+    if (f > 0.001) s = map[String(Math.round(f * 1000) / 1000)] || f.toFixed(3);
+    return (w > 0 ? w + (s ? " " : "") : "") + s;
+  }
+  function decLabel(x) { return String(parseFloat(x.toFixed(2))); }
+  function rOf(t) {
+    t = parseFloat(t); if (!isFinite(t) || t <= 0) return 0;
+    for (var i = 0; i < LTTR.length; i++) if (Math.abs(LTTR[i][0] - t) < 1e-6) return LTTR[i][1];
+    return Math.round(t * 5.7 * 10) / 10;
+  }
+  function pickLen(req) {
+    for (var i = 0; i < FAST_LENGTHS.length; i++) if (FAST_LENGTHS[i] >= req - 1e-9) return FAST_LENGTHS[i];
+    return FAST_LENGTHS[FAST_LENGTHS.length - 1];
+  }
+  function autoWidth(A, P) {
+    if (!(A > 0 && P > 0)) return 0;
+    var q = P / 4, d = q * q - A;
+    return d >= 0 ? q - Math.sqrt(d) : 0;
+  }
+
+  var state = load();
+
+  function load() {
+    var s = JSON.parse(JSON.stringify(DEFAULTS));
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (raw) {
+        var saved = JSON.parse(raw);
+        Object.keys(DEFAULTS).forEach(function (k) { if (saved[k] !== undefined) s[k] = saved[k]; });
+        if (!Array.isArray(s.sections) || !s.sections.length) s.sections = [{ name: "Section 1", l: "", w: "" }];
+        if (!s.prices || typeof s.prices !== "object") s.prices = {};
+      }
+    } catch (e) { /* storage unavailable: run without saving */ }
+    if (!s.estDate) s.estDate = today();
+    return s;
+  }
+  function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {} }
+  function today() {
+    var d = new Date(); var m = String(d.getMonth() + 1).padStart(2, "0"); var day = String(d.getDate()).padStart(2, "0");
+    return d.getFullYear() + "-" + m + "-" + day;
+  }
+  function prettyDate(iso) {
+    if (!iso) return "";
+    var p = iso.split("-"); if (p.length !== 3) return iso;
+    var d = new Date(+p[0], +p[1] - 1, +p[2]);
+    return d.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+  }
+  function patternFor(preset) {
+    return preset === "fm"
+      ? { i44F: "4", i44P: "6", i44C: "8", i48F: "8", i48P: "12", i48C: "16" }
+      : { i44F: "4", i44P: "4", i44C: "4", i48F: "5", i48P: "5", i48C: "5" };
+  }
+
+  // ---------- calculation ----------
+  function calculate(s) {
+    var o = { notes: [], items: [] };
+    var notes = o.notes;
+    function add(key, name, prod, qty, unit, section, detail) {
+      if (!(qty > 0)) return;
+      o.items.push({ key: key, name: name, prod: prod, qty: qty, unit: unit, section: section, detail: detail || "" });
+    }
+
+    // --- area & zones ---
+    var roofSF = 0;
+    if (s.mode === "sections") (s.sections || []).forEach(function (sec) { roofSF += num(sec.l) * num(sec.w); });
+    else roofSF = num(s.roofSqFt);
+    o.roofSF = roofSF; o.roofSq = roofSF / 100;
+
+    var H = num(s.bldgHeight), P = num(s.perimeterLF);
+    var Wb = num(s.bldgWidth) || autoWidth(roofSF, P);
+    o.bldgWidth = Wb;
+    var cands = [];
+    if (Wb) cands.push(0.1 * Wb);
+    if (H) cands.push(0.4 * H);
+    var zoneW = num(s.zoneOverride) || (cands.length ? Math.max(4, Math.min.apply(null, cands)) : 4);
+    var nCorners = P > 0 ? Math.round(num(s.corners)) : 0;
+    var cornerArea = Math.min(roofSF, nCorners * zoneW * zoneW);
+    var perimArea = P > 0 ? Math.max(0, P - 2 * zoneW * nCorners) * zoneW : 0;
+    perimArea = Math.min(perimArea, Math.max(0, roofSF - cornerArea));
+    var fieldArea = Math.max(0, roofSF - perimArea - cornerArea);
+    o.zoneW = zoneW; o.cornerArea = cornerArea; o.perimArea = perimArea; o.fieldArea = fieldArea;
+    if (roofSF > 0 && P === 0) notes.push("Enter the roof perimeter to size the perimeter and corner zones. Until then the whole roof is treated as field.");
+
+    // --- membrane ---
+    var att = s.attachment;
+    var Wid = num(s.rollWidth) || 10, rollLen = num(s.rollLen) || 100, rollSF = Wid * rollLen;
+    var lapIn = att === "ma" ? num(s.lapMA) : num(s.lapFA);
+    var lap = lapIn / 12;
+    var halfW = (att === "ma" && Wid >= 10) ? Wid / 2 : Wid;
+    function effW(w) { return Math.max(0.25, w - lap); }
+    var fieldGross = fieldArea * Wid / effW(Wid);
+    var edgeGross = (perimArea + cornerArea) * halfW / effW(halfW);
+    var rowLF_f = fieldArea / effW(Wid), rowLF_p = perimArea / effW(halfW), rowLF_c = cornerArea / effW(halfW);
+    var wasteM = num(s.waste) / 100;
+    o.fieldMemSF = (fieldGross + edgeGross) * (1 + wasteM);
+    o.fieldRolls = ceilSafe(o.fieldMemSF / rollSF);
+    o.seamLF = rowLF_f + rowLF_p + rowLF_c;
+    o.halfW = halfW; o.rollSF = rollSF;
+    var prodName = (s.product === "extreme" ? "EverGuard Extreme TPO " : "EverGuard TPO ") + s.thickness + " mil";
+
+    // --- flashing areas ---
+    var curbs = Math.round(num(s.curbs));
+    var curbLF = curbs * 2 * (num(s.curbL) + num(s.curbW));
+    var flashExtra = num(s.flashExtra);
+    var parapetSF = num(s.parapetLF) * (num(s.parapetH) + flashExtra);
+    var curbSF = curbLF * (num(s.curbH) + flashExtra);
+    var drains = Math.round(num(s.drains));
+    var drainSF = drains * num(s.drainFlashSF);
+    var flashNet = parapetSF + curbSF + drainSF + num(s.otherFlashSF);
+    o.parapetSF = parapetSF; o.curbSF = curbSF; o.flashNet = flashNet;
+    o.flashSF = flashNet * (1 + num(s.flashWaste) / 100);
+    o.flashRolls = ceilSafe(o.flashSF / (num(s.flashRollSF) || 500));
+    o.totalMemSF = o.fieldMemSF + o.flashSF;
+    o.totalMemSq = o.totalMemSF / 100;
+    var termLF = num(s.parapetLF) + curbLF + num(s.otherTermLF);
+    o.termLF = termLF; o.curbLF = curbLF;
+    add("memField", prodName + ", " + Wid + " ft x " + rollLen + " ft", "Field membrane (" + fmt(rollSF) + " sq ft per roll)", o.fieldRolls, "roll", "Membrane",
+        fmt(o.fieldMemSF) + " sq ft incl. laps and " + fmt(num(s.waste), 1) + "% waste");
+    add("memFlash", prodName + ", 5 ft x 100 ft", "Flashing membrane", o.flashRolls, "roll", "Membrane",
+        fmt(o.flashSF) + " sq ft for walls, curbs and drains");
+
+    // --- insulation stack & fastener lengths ---
+    var deck = DECKS[s.deck] || DECKS.steel22;
+    var boardSF = s.boardSize === "4x4" ? 16 : 32;
+    var nLayers = Math.max(0, Math.min(3, Math.round(num(s.insLayers))));
+    var iwsWaste = 1 + num(s.insWaste) / 100;
+    var stack = [], cum = num(s.otherStack), totalR = 0, isoThk = 0;
+    for (var i = 1; i <= nLayers; i++) {
+      var t = parseFloat(s["insT" + i]) || 0;
+      cum += t; isoThk += t; totalR += rOf(t);
+      stack.push({ kind: "iso", idx: i, thk: t, cum: cum, label: "EnergyGuard polyiso layer " + i + " (" + lenLabel(t) + " in.)" });
+    }
+    var cbOn = s.coverBoard !== "none" && num(s.cbThk) > 0;
+    if (cbOn) { cum += num(s.cbThk); stack.push({ kind: "cb", thk: num(s.cbThk), cum: cum, label: (s.coverBoard === "hd" ? "EnergyGuard HD polyiso cover board" : "Gypsum cover board (DensDeck-type)") }); }
+    o.stackThk = cum; o.isoThk = isoThk; o.totalR = totalR; o.layersCount = nLayers; o.cbOn = cbOn;
+    var penAdd = deck.pen + (deck.through ? deck.thk : 0);
+    var stackBoards = ceilSafe(roofSF * iwsWaste / boardSF);
+    if (roofSF > 0 && att === "fa" && nLayers + (cbOn ? 1 : 0) === 0) { /* adhered directly to deck: allowed with proper substrate */ }
+    if (cum > 8 && att === "ma") notes.push("Total insulation thickness over 8 in. requires a cover board on mechanically attached systems (GAF detail 102A note 2).");
+
+    stack.forEach(function (L) {
+      L.boards = stackBoards;
+      if (L.kind === "iso") add("ins" + L.idx, "EnergyGuard polyiso, " + lenLabel(L.thk) + " in. x " + (boardSF === 32 ? "4' x 8'" : "4' x 4'"), "Layer " + L.idx + ", R-" + fmt(rOf(L.thk), 1) + " LTTR", stackBoards, "board", "Insulation & cover board", fmt(stackBoards * boardSF) + " sq ft incl. " + fmt(num(s.insWaste), 1) + "% waste");
+      else add("cover", L.label + ", " + lenLabel(L.thk) + " in. x " + (boardSF === 32 ? "4' x 8'" : "4' x 4'"), "Top layer under the membrane", stackBoards, "board", "Insulation & cover board", fmt(stackBoards * boardSF) + " sq ft incl. " + fmt(num(s.insWaste), 1) + "% waste");
+    });
+    o.stackBoards = stackBoards;
+    if (num(s.taperedSF) > 0) add("tapered", "Tapered EnergyGuard allowance", "Priced per sq ft", num(s.taperedSF), "sq ft", "Insulation & cover board", "Allowance only; add tapered fasteners and boards per the tapered layout");
+
+    // --- fasteners ---
+    var overage = 1 + num(s.fastOverage) / 100;
+    var bs = s.boardSize === "4x4" ? "44" : "48";
+    var pat = [num(s["i" + bs + "F"]), num(s["i" + bs + "P"]), num(s["i" + bs + "C"])];
+    var tall = H > 60;
+    var rb = [num(s["r" + bs + "F"]), num(s["r" + bs + "P"]), num(s["r" + bs + "C"])];
+    if (tall) rb = bs === "44" ? [4, 6, 6] : [6, 9, 12];
+    var bF = fieldArea / boardSF, bP = perimArea / boardSF, bC = cornerArea / boardSF;
+    function perBoardTotal(p) { return bF * p[0] + bP * p[1] + bC * p[2]; }
+    var insFastMap = {}, rbFastMap = {}, insPlates = 0, rbPlates = 0, memLenReq = 0;
+    var topIdx = stack.length - 1;
+    var insMode = s.insAttach === "adhesive" ? "adhesive" : "fasteners";
+    var foamSq = 0;
+    function lenFor(req) {
+      var ov = s.insFastLen === "auto" ? 0 : parseFloat(s.insFastLen);
+      return ov > 0 ? ov : pickLen(req);
+    }
+    var layerRows = stack.map(function (L, idx) {
+      var req = L.cum + penAdd;
+      var isRB = att === "iw" && idx === topIdx;
+      var row = { label: L.label, req: req, rec: pickLen(req), chosen: lenFor(req), count: 0, mode: "" };
+      if (isRB) {
+        row.count = ceilSafe(perBoardTotal(rb) * overage); row.mode = "RhinoBond plate + fastener";
+        rbPlates += row.count; rbFastMap[row.chosen] = (rbFastMap[row.chosen] || 0) + row.count;
+      } else if (insMode === "fasteners") {
+        row.count = ceilSafe(perBoardTotal(pat) * overage); row.mode = "fastener + 3 in. plate";
+        insPlates += row.count; insFastMap[row.chosen] = (insFastMap[row.chosen] || 0) + row.count;
+      } else {
+        row.mode = "foam adhesive"; foamSq += roofSF * iwsWaste / 100;
+      }
+      if (row.mode !== "foam adhesive" && row.chosen < req - 1e-9) notes.push("The selected insulation fastener (" + lenLabel(row.chosen) + " in.) is shorter than the " + decLabel(req) + " in. needed for " + L.label + ".");
+      return row;
+    });
+    if (att === "iw" && stack.length === 0 && roofSF > 0) {
+      var rbDeck = ceilSafe(perBoardTotal(rb) * overage);
+      rbPlates += rbDeck;
+      var rq = num(s.otherStack) + penAdd, rl = lenFor(rq);
+      rbFastMap[rl] = (rbFastMap[rl] || 0) + rbDeck;
+      layerRows.push({ label: "RhinoBond plates directly to deck (no insulation)", req: rq, rec: pickLen(rq), chosen: rl, count: rbDeck, mode: "RhinoBond plate + fastener" });
+    }
+    o.layerRows = layerRows;
+    o.insPlates = insPlates; o.rbPlates = rbPlates;
+    var insFastName = "Insulation fastener (" + deck.insF + ")";
+    Object.keys(insFastMap).map(Number).sort(function (a, b) { return a - b; }).forEach(function (L) {
+      add("insFast", insFastName + ", " + lenLabel(L) + " in.", "Drill-Tec", insFastMap[L], "each", "Fasteners & plates", "");
+    });
+    Object.keys(rbFastMap).map(Number).sort(function (a, b) { return a - b; }).forEach(function (L) {
+      add("insFast", "RhinoBond plate fastener (Drill-Tec XHD #15 / HD #14), " + lenLabel(L) + " in.", "Drill-Tec", rbFastMap[L], "each", "Fasteners & plates", "One per RhinoBond plate");
+    });
+    add("insPlate", "3 in. steel insulation plate", "Drill-Tec", insPlates, "each", "Fasteners & plates", "One per insulation fastener");
+    add("rbPlate", "RhinoBond TPO XHD induction-weld plate (3 in.)", "Drill-Tec RhinoBond", rbPlates, "each", "Fasteners & plates", "Top layer; membrane is induction welded to the plates");
+    o.insFasteners = Object.keys(insFastMap).reduce(function (a, k) { return a + insFastMap[k]; }, 0) + Object.keys(rbFastMap).reduce(function (a, k) { return a + rbFastMap[k]; }, 0);
+    if (foamSq > 0) {
+      var foamUnits = ceilSafe(foamSq / (num(s.foamSqUnit) || 30));
+      add("foam", "Insulation foam adhesive (OlyBond500 / LRF)", "3/4 to 1 in. ribbons", foamUnits, "unit", "Adhesives & sealants", fmt(foamSq, 1) + " sq of insulation and cover board at up to " + fmt(num(s.foamSqUnit) || 30) + " sq per unit");
+    }
+
+    // membrane fasteners (mechanically attached)
+    var memFast = 0, baseFast = 0, memFastLen = 0;
+    if (att === "ma") {
+      var spF = num(s.spField) || 12, spP = num(s.spPerim) || 12, spC = num(s.spCorner) || 12;
+      if (tall) { spP = spP / 1.5; spC = spC / 1.5; notes.push("Building height over 60 ft: perimeter and corner fastener spacing was tightened by one third (GAF enhances those zones 50%). Maximum guarantee wind speed is 55 mph; contact GAF Design Services for anything higher."); }
+      var f1 = rowLF_f * 12 / spF, f2 = rowLF_p * 12 / spP, f3 = rowLF_c * 12 / spC;
+      var baseLF = s.baseSecure ? termLF : 0;
+      baseFast = baseLF * 12 / (num(s.baseSpacing) || 12);
+      memFast = ceilSafe((f1 + f2 + f3 + baseFast) * overage);
+      o.memFastField = f1; o.memFastPerim = f2; o.memFastCorner = f3; o.baseFast = baseFast;
+      var mreq = cum + penAdd;
+      memFastLen = s.memFastLen === "auto" ? pickLen(mreq) : (parseFloat(s.memFastLen) || pickLen(mreq));
+      memLenReq = mreq;
+      if (memFastLen < mreq - 1e-9) notes.push("The selected membrane fastener (" + lenLabel(memFastLen) + " in.) is shorter than the " + decLabel(mreq) + " in. needed for the full stack.");
+      add("memFast", "Membrane fastener (" + deck.memF + "), " + lenLabel(memFastLen) + " in.", "Drill-Tec, in-lap attachment", memFast, "each", "Fasteners & plates", "Field " + fmt(ceilSafe(f1)) + " / perimeter " + fmt(ceilSafe(f2)) + " / corner " + fmt(ceilSafe(f3)) + (baseFast ? " / base " + fmt(ceilSafe(baseFast)) : ""));
+      add("memPlate", deck.memP, "Drill-Tec, one per membrane fastener", memFast, "each", "Fasteners & plates", "");
+      var dkSpacing = Wid >= 12 ? deck.s12 : deck.s10;
+      if (Wid >= 12 && deck.s12 == null) notes.push("GAF's 12 ft wide sheet table covers only steel and structural concrete decks. This deck uses the 10 ft spacing as a stand-in, so confirm with GAF Design Services.");
+      if (Wid >= 12) notes.push("GAF's 12 ft wide mechanically attached table is limited to roof slopes up to 2:12, buildings up to 45 ft and Exposure B.");
+      notes.push("Mechanically attached tables: roof slope up to 2:12 (GAF recommends at least 1/4:12 for drainage), building height up to 100 ft, 55 mph maximum guarantee wind speed. Fastener pull-out testing is required on most decks.");
+    }
+    o.memFast = memFast; o.memFastLen = memFastLen; o.memLenReq = memLenReq;
+
+    // --- adhesives ---
+    var covMap = { lowvoc: num(s.covLowVoc) || 100, sba1121: num(s.cov1121) || 50, wb181: num(s.covWB) || 100 };
+    var adhName = { lowvoc: "EverGuard TPO Low VOC Bonding Adhesive", sba1121: "EverGuard TPO SBA 1121 Bonding Adhesive", wb181: "EverGuard WB 181 Bonding Adhesive" }[s.adhesive] || "Bonding adhesive";
+    var cov = covMap[s.adhesive] || 100;
+    var adhFieldSF = att === "fa" ? roofSF : 0;
+    var adhSF = adhFieldSF + flashNet;
+    o.adhGal = adhSF / cov;
+    o.adhPails = ceilSafe(o.adhGal / (num(s.adhPail) || 5));
+    add("adhesive", adhName + ", 5 gal pail", "Both surfaces, " + fmt(cov) + " sq ft/gal", o.adhPails, "pail", "Adhesives & sealants",
+        fmt(o.adhGal, 1) + " gal for " + fmt(adhSF) + " sq ft" + (att === "fa" ? " (field + flashing)" : " of wall and curb flashing"));
+
+    // --- terminations & edge metal ---
+    var termPieces = ceilSafe(termLF / (num(s.termLen) || 10));
+    var anchors = ceilSafe(termLF * 12 / (num(s.termSpacing) || 6) * overage);
+    add("termBar", "Termination bar, 10 ft (Drill-Tec flat or lip)", "Aluminum", termPieces, "piece", "Edge metal & terminations", fmt(termLF) + " LF");
+    add("termAnchor", "Termination bar anchors / fasteners", "At " + fmt(num(s.termSpacing) || 6) + " in. o.c.", anchors, "each", "Edge metal & terminations", "");
+    add("edgeMetal", "Drip edge / gravel stop", "10 ft pieces", ceilSafe(num(s.edgeMetalLF) / (num(s.edgeLen) || 10)), "piece", "Edge metal & terminations", fmt(num(s.edgeMetalLF)) + " LF");
+    add("coping", "Coping", "Pieces", ceilSafe(num(s.copingLF) / (num(s.copingLen) || 10)), "piece", "Edge metal & terminations", fmt(num(s.copingLF)) + " LF");
+    add("counter", "Counterflashing / cap flashing", "Pieces", ceilSafe(num(s.counterLF) / (num(s.counterLen) || 10)), "piece", "Edge metal & terminations", fmt(num(s.counterLF)) + " LF");
+
+    // --- accessories ---
+    var corners = curbs * 4 + Math.round(num(s.insideCorners)) + Math.round(num(s.outsideCorners));
+    add("boot", "EverGuard vent boot (1-6 in. pipes)", "Pre-molded, clamping ring included", Math.round(num(s.boots)), "each", "Flashings & accessories", "");
+    add("splitBoot", "EverGuard split pipe boot", "Preformed", Math.round(num(s.splitBoots)), "each", "Flashings & accessories", "");
+    var pans = Math.round(num(s.pitchPans));
+    add("pocket", "EverGuard split pourable sealer pocket", "For pitch pans / odd penetrations", pans, "each", "Flashings & accessories", "");
+    add("pourable", "EverGuard one-part pourable sealer", "0.53 gal pouch", ceilSafe(pans * num(s.pouchPerPocket)), "pouch", "Flashings & accessories", "");
+    add("drain", "Roof drain with TPO flashing (coated drain, clamping ring)", "EverGuard coated drain", drains, "each", "Flashings & accessories", "");
+    add("scupper", "EverGuard scupper", "TPO-coated metal", Math.round(num(s.scuppers)), "each", "Flashings & accessories", "");
+    add("corner", "Universal corner (inside / outside)", "55 mil molded", corners, "each", "Flashings & accessories", curbs ? (curbs * 4) + " curb corners + " + (corners - curbs * 4) + " other" : "");
+    add("walkway", "EverGuard TPO walkway roll, 34 in. x 50 ft", "140 mil, welded", ceilSafe(num(s.walkwayLF) / (num(s.walkRollLF) || 50)), "roll", "Flashings & accessories", fmt(num(s.walkwayLF)) + " LF");
+    var tapeLF = num(s.edgeMetalLF) + num(s.extraTapeLF);
+    var tapeRolls = ceilSafe(tapeLF * (1 + num(s.tapeWaste) / 100) / (num(s.tapeRollLF) || 100));
+    add("tape", s.primerless ? "EverGuard primerless TPO 6 in. cover tape, 100 ft" : "EverGuard TPO 6 in. cover tape, 100 ft", "Strip-in of edge metal and laps", tapeRolls, "roll", "Flashings & accessories", fmt(tapeLF) + " LF" + (tapeRolls ? " (" + fmt(ceilSafe(tapeRolls / 2)) + " case" + (ceilSafe(tapeRolls / 2) === 1 ? "" : "s") + " of 2)" : ""));
+    if (!s.primerless) add("primer", "EverGuard TPO primer, 1 gal", "For cover tape, metal and sealants", ceilSafe(tapeLF / (num(s.primerLFgal) || 150)), "gal", "Adhesives & sealants", "");
+    var seamRuns = o.seamLF / (num(s.runLen) || 100);
+    var tj = 0;
+    var noTj = s.product === "extreme" && s.thickness === "50";
+    if (s.tjoints && !noTj) tj = ceilSafe(seamRuns * num(s.tjPerRun));
+    o.tjoints = tj;
+    add("tjoint", "EverGuard T-joint cover patch, 4 in. x 4 in.", "55 mil, " + fmt(ceilSafe(tj / (num(s.patchPerCarton) || 100))) + " carton(s) of 100", tj, "each", "Flashings & accessories", "Estimated from seam runs");
+    var cutLF = s.cutEdgeLF !== "" && s.cutEdgeLF != null ? num(s.cutEdgeLF) : termLF + num(s.edgeMetalLF);
+    o.cutEdgeLF = cutLF;
+    add("cutEdge", "EverGuard TPO cut-edge sealant, 1 pint", "1/8 in. bead", ceilSafe(cutLF / (num(s.cutEdgePerPint) || 100)), "pint", "Adhesives & sealants", fmt(cutLF) + " LF");
+    var wbTubes = ceilSafe(termLF / (num(s.wbLFtube) || 30) + drains * num(s.wbPerDrain));
+    add("waterBlock", "EverGuard Water Block sealant, 10.5 oz tube", "Behind termination bar and under drain flanges", wbTubes, "tube", "Adhesives & sealants", "");
+
+    // --- notes ---
+    if (s.thickness && !noTj && !s.tjoints && (s.thickness === "60" || s.thickness === "70" || s.thickness === "80")) notes.push("GAF requires T-joint cover patches on 60, 70 and 80 mil membranes. Only 50 mil Extreme TPO can go without them and still qualify for the 25-year guarantee.");
+    if (att === "iw" && s.deck === "steel24") notes.push("Induction welded systems require minimum 22 ga steel decks.");
+    if (att === "iw") notes.push("Induction welded: GAF tables cover steel, structural concrete, lightweight insulating concrete and wood decks. Confirm the pull-out and FM requirements for the deck.");
+    if (num(s.parapetLF) > 0 && num(s.parapetH) === 0) notes.push("Parapet LF is entered but the parapet height is 0, so no wall flashing area was counted.");
+    var gMax = (GUARANTEE[s.product] || {})[s.thickness];
+    o.guaranteeYears = gMax || 0;
+    notes.push("Membrane guarantee ceiling from the GAF data sheet: up to " + gMax + " years for " + s.thickness + " mil " + (s.product === "extreme" ? "Extreme " : "") + "TPO on qualified systems. Eligibility depends on the system, contractor certification and building limits.");
+    notes.push("Check insulation R-value against the energy code for your climate zone (IECC / ASHRAE 90.1). Total LTTR here is " + fmt(totalR, 1) + ".");
+
+    // --- tear-off ---
+    var layers = num(s.layers);
+    o.layers = layers; o.tearOffSq = o.roofSq * layers;
+    o.wetSF = roofSF * num(s.wetPct) / 100;
+
+    // --- pricing ---
+    var prices = s.prices || {};
+    var matSub = 0;
+    o.items.forEach(function (it) { it.price = num(prices[it.key]); it.ext = it.qty * it.price; matSub += it.ext; });
+    matSub += num(prices.misc);
+    o.misc = num(prices.misc);
+    o.materials = matSub;
+    o.matTax = matSub * num(s.matTax) / 100;
+    o.labor = o.roofSq * num(s.pLabor);
+    o.flashLabor = (termLF) * num(s.pFlashLF);
+    o.tearOff = o.tearOffSq * num(s.pTearoff);
+    o.wet = o.wetSF * num(s.pWet);
+    o.disposal = num(s.pDisposal); o.equip = num(s.pEquip); o.permit = num(s.pPermit); o.other = num(s.pOther);
+    o.warrantyFee = num(s.pWarranty);
+    o.laborTotal = o.labor + o.flashLabor + o.tearOff + o.wet + o.disposal + o.equip + o.permit + o.other;
+    o.cost = o.materials + o.matTax + o.laborTotal + o.warrantyFee;
+    var m = Math.min(num(s.margin), 99) / 100;
+    o.margin = m;
+    o.total = m > 0 ? o.cost / (1 - m) : o.cost;
+    o.markup = o.total - o.cost;
+    o.pricePerSquare = o.roofSq > 0 ? o.total / o.roofSq : 0;
+    o.deck = deck; o.boardSF = boardSF; o.prodName = prodName; o.att = att;
+    return o;
+  }
+
+
+  // ---------- UI ----------
+  var $ = function (id) { return document.getElementById(id); };
+  var SECTION_ORDER = ["Membrane", "Insulation & cover board", "Fasteners & plates", "Adhesives & sealants", "Flashings & accessories", "Edge metal & terminations"];
+  var ATT_NAMES = { ma: "Mechanically attached", fa: "Fully adhered", iw: "Induction welded (RhinoBond)" };
+
+  function buildGenerated() {
+    $("settingsGrid").innerHTML = SETTINGS.map(function (x) {
+      return '<div class="field"><label for="set_' + x[0] + '">' + esc(x[1]) + '</label><input type="number" id="set_' + x[0] + '" data-k="' + x[0] + '" min="0" step="' + x[3] + '" inputmode="decimal">' +
+        '<div class="hint' + (x[5] ? " unverified" : "") + '">' + esc(x[4]) + "</div></div>";
+    }).join("");
+    $("priceGrid").innerHTML = PRICES.map(function (x) {
+      return '<div class="field"><label for="p_' + x[0] + '">' + esc(x[1]) + '</label><input type="number" id="p_' + x[0] + '" data-p="' + x[0] + '" min="0" step="0.001" inputmode="decimal" placeholder="$ / ' + x[2] + '"></div>';
+    }).join("");
+    $("deck").innerHTML = Object.keys(DECKS).map(function (k) { return '<option value="' + k + '">' + esc(DECKS[k].label) + "</option>"; }).join("");
+    var thk = LTTR.map(function (x) { return '<option value="' + x[0] + '">' + x[0].toFixed(x[0] === 1.75 ? 2 : 1) + '" (R-' + x[1] + ")</option>"; }).join("");
+    ["insT1", "insT2", "insT3"].forEach(function (id) { $(id).innerHTML = thk; });
+    var lens = '<option value="auto">Auto (shortest that fits)</option>' + FAST_LENGTHS.map(function (L) { return '<option value="' + L + '">' + lenLabel(L) + " in.</option>"; }).join("");
+    $("insFastLen").innerHTML = lens; $("memFastLen").innerHTML = lens;
+  }
+
+  function fillProductLists() {
+    var tl = THICK[state.product] || THICK.tpo;
+    if (tl.indexOf(String(state.thickness)) < 0) state.thickness = "60";
+    $("thickness").innerHTML = tl.map(function (t) { return '<option value="' + t + '">' + t + " mil</option>"; }).join("");
+    var wl = ROLLW[state.product] || ROLLW.tpo;
+    if (wl.indexOf(String(state.rollWidth)) < 0) state.rollWidth = "10";
+    $("rollWidth").innerHTML = wl.map(function (w) { return '<option value="' + w + '">' + w + " ft (" + fmt(w * 100) + " sq ft)</option>"; }).join("");
+    $("thickness").value = state.thickness; $("rollWidth").value = state.rollWidth;
+  }
+
+  function applyDeckSpacing() {
+    var d = DECKS[state.deck] || DECKS.steel22;
+    var sp = (num(state.rollWidth) >= 12 && d.s12) ? d.s12 : d.s10;
+    state.spField = state.spPerim = state.spCorner = String(sp);
+    ["spField", "spPerim", "spCorner"].forEach(function (k) { $(k).value = state[k]; });
+  }
+
+  function setAtt(a) {
+    state.attachment = (a === "fa" || a === "iw") ? a : "ma";
+    $("attMa").classList.toggle("on", state.attachment === "ma");
+    $("attFa").classList.toggle("on", state.attachment === "fa");
+    $("attIw").classList.toggle("on", state.attachment === "iw");
+    $("maBox").hidden = state.attachment !== "ma";
+    $("iwBox").hidden = state.attachment !== "iw";
+    $("rbRows").hidden = state.attachment !== "iw";
+    $("memFastLenBox").hidden = state.attachment !== "ma";
+  }
+
+  function setMode(mode) {
+    state.mode = mode === "sections" ? "sections" : "sqft";
+    $("modeSqft").classList.toggle("on", state.mode === "sqft");
+    $("modeSections").classList.toggle("on", state.mode === "sections");
+    $("sqftBox").hidden = state.mode !== "sqft";
+    $("sectionsBox").hidden = state.mode !== "sections";
+  }
+
+  function showLayerBoxes() {
+    var n = Math.round(num(state.insLayers));
+    $("insT1Box").hidden = n < 1; $("insT2Box").hidden = n < 2; $("insT3Box").hidden = n < 3;
+  }
+
+  function syncInputsFromState() {
+    fillProductLists();
+    document.querySelectorAll("[data-k]").forEach(function (el) {
+      var k = el.getAttribute("data-k");
+      if (el.type === "checkbox") el.checked = !!state[k];
+      else el.value = state[k] == null ? "" : state[k];
+    });
+    document.querySelectorAll("[data-p]").forEach(function (el) {
+      var v = state.prices[el.getAttribute("data-p")];
+      el.value = v == null ? "" : v;
+    });
+    setMode(state.mode); setAtt(state.attachment); showLayerBoxes(); renderSections();
+  }
+
+  function renderSections() {
+    $("sectionsBody").innerHTML = state.sections.map(function (sec, i) {
+      var area = num(sec.l) * num(sec.w);
+      return '<tr data-i="' + i + '">' +
+        '<td><input type="text" data-s="name" value="' + esc(sec.name) + '" aria-label="Section name"></td>' +
+        '<td><input type="number" data-s="l" min="0" step="0.1" inputmode="decimal" value="' + esc(sec.l) + '" aria-label="Length"></td>' +
+        '<td><input type="number" data-s="w" min="0" step="0.1" inputmode="decimal" value="' + esc(sec.w) + '" aria-label="Width"></td>' +
+        '<td class="num" data-area>' + (area ? fmt(area) : "&ndash;") + "</td>" +
+        '<td><button type="button" class="link" data-del aria-label="Remove section">&times;</button></td></tr>';
+    }).join("");
+  }
+
+  function groupItems(o) {
+    var g = {};
+    o.items.forEach(function (it) { (g[it.section] = g[it.section] || []).push(it); });
+    return g;
+  }
+
+  function render(o) {
+    var s = state;
+    $("roofAreaOut").textContent = fmt(o.roofSF) + " sq ft (" + fmt(o.roofSq, 2) + " squares)";
+    $("zoneOut").textContent = o.roofSF ? "zone " + fmt(o.zoneW, 1) + " ft  |  field " + fmt(o.fieldArea) + "  |  perimeter " + fmt(o.perimArea) + "  |  corners " + fmt(o.cornerArea) + " sq ft" : "\u2013";
+    $("outSquares").textContent = fmt(o.roofSq, 2);
+    $("outRolls").textContent = fmt(o.fieldRolls);
+    $("outR").textContent = o.layersCount ? "R-" + fmt(o.totalR, 1) : "\u2013";
+    $("outSeam").textContent = o.seamLF ? fmt(o.seamLF) : "\u2013";
+
+    var d = o.deck;
+    $("membraneHint").textContent = fmt(o.rollSF) + " sq ft per roll. Up to " + o.guaranteeYears + "-year guarantee for this thickness on a qualified system. Perimeter / corner sheets in the mechanically attached system are " + (o.att === "ma" ? fmt(o.halfW, 1) + " ft wide." : "not cut narrower.");
+    $("deckHint").textContent = d.note + (o.att === "iw" ? " Induction welded: min. 22 ga steel deck." : "");
+
+    // material table
+    var g = groupItems(o), html = "";
+    SECTION_ORDER.forEach(function (sec) {
+      if (!g[sec]) return;
+      html += '<tr class="sec"><td colspan="3">' + esc(sec) + "</td></tr>";
+      g[sec].forEach(function (it) {
+        html += "<tr><td>" + esc(it.name) + (it.detail ? '<div class="hint">' + esc(it.detail) + "</div>" : "") + "</td><td>" + esc(it.prod) + '</td><td class="num"><b>' + fmt(it.qty) + "</b> " + esc(it.unit) + "</td></tr>";
+      });
+    });
+    html += '<tr class="sec"><td colspan="3">Tear-off</td></tr>';
+    html += "<tr><td>Existing roof tear-off<div class=\"hint\">" + fmt(o.layers) + " layer(s)" + (o.wetSF ? "; wet insulation allowance " + fmt(o.wetSF) + " sq ft" : "") + "</div></td><td></td><td class=\"num\"><b>" + fmt(o.tearOffSq, 2) + "</b> sq</td></tr>";
+    $("matTable").querySelector("tbody").innerHTML = html;
+    $("notes").innerHTML = o.notes.map(function (n) { return '<div class="note">' + esc(n) + "</div>"; }).join("");
+
+    // fastener length guide
+    var fg = "";
+    if (o.layerRows.length || o.att === "ma") {
+      fg += '<div class="note info" style="margin-top:8px;">Required fastener length = stack thickness + ' + (d.through ? fmt(d.pen, 2) + " in. through the deck + " + fmt(d.thk, 2) + " in. deck thickness" : fmt(d.pen, 2) + " in. into the deck") + '. Stock sizes are Drill-Tec increments; confirm availability with your supplier.</div>';
+      fg += '<table style="margin-top:6px;"><thead><tr><th>Fastened layer</th><th class="num">Needed</th><th class="num">Using</th></tr></thead><tbody>';
+      o.layerRows.forEach(function (r) {
+        fg += "<tr><td>" + esc(r.label) + '<div class="hint">' + esc(r.mode) + (r.count ? ", " + fmt(r.count) + " ea" : "") + '</div></td><td class="num">' + decLabel(r.req) + ' in.</td><td class="num">' + (r.mode === "foam adhesive" ? "&ndash;" : "<b>" + lenLabel(r.chosen) + " in.</b>") + "</td></tr>";
+      });
+      if (o.att === "ma") fg += "<tr><td>Membrane fasteners (full stack)</td><td class=\"num\">" + decLabel(o.memLenReq) + ' in.</td><td class="num"><b>' + lenLabel(o.memFastLen) + " in.</b></td></tr>";
+      fg += "</tbody></table>";
+    }
+    $("fastGuide").innerHTML = fg;
+
+    // pricing summary
+    var p = "";
+    p += '<div class="kv"><span>Materials</span><b>' + money(o.materials) + "</b></div>";
+    if (o.matTax) p += '<div class="kv"><span>Material sales tax (' + esc(s.matTax) + "%)</span><b>" + money(o.matTax) + "</b></div>";
+    [["Install labor", o.labor], ["Flashing / detail labor", o.flashLabor], ["Tear-off", o.tearOff], ["Wet insulation allowance", o.wet],
+     ["Disposal / dumpsters", o.disposal], ["Equipment / crane", o.equip], ["Permit", o.permit], ["Other costs", o.other]].forEach(function (x) {
+      p += '<div class="kv"><span>' + x[0] + "</span><b>" + money(x[1]) + "</b></div>";
+    });
+    var gName = { none: "GAF guarantee fee", system: "GAF System Pledge NDL fee", diamond: "GAF Diamond Pledge NDL fee", other: "Guarantee fee" }[s.warranty] || "Guarantee fee";
+    p += '<div class="kv"><span>' + gName + "</span><b>" + money(o.warrantyFee) + "</b></div>";
+    p += '<div class="kv"><span>Cost subtotal</span><b>' + money(o.cost) + "</b></div>";
+    if (o.margin) p += '<div class="kv"><span>Overhead &amp; profit (' + esc(s.margin) + "% margin)</span><b>" + money(o.markup) + "</b></div>";
+    p += '<div class="kv total"><span>Total price</span><b id="totalOut">' + money(o.total) + "</b></div>";
+    p += '<div class="kv"><span>Price per square</span><b>' + money(o.pricePerSquare) + "</b></div>";
+    $("priceOut").innerHTML = p;
+
+    $("sbLeft").textContent = fmt(o.roofSq, 2) + " sq | " + plural(o.fieldRolls, "roll");
+    $("sbTotal").textContent = o.total ? money(o.total) : (o.layersCount ? "R-" + fmt(o.totalR, 1) : "");
+    buildPrint(o);
+  }
+  function plural(n, w) { return fmt(n) + " " + w + (n === 1 ? "" : "s"); }
+
+  function buildPrint(o) {
+    var s = state, h = "";
+    h += "<h1>Commercial Roofing Estimate</h1>";
+    h += '<p class="sub">GAF EverGuard&reg; ' + (s.product === "extreme" ? "Extreme " : "") + "TPO " + esc(s.thickness) + " mil single-ply roof system</p>";
+    h += '<table class="meta">';
+    [["Project", s.projectName], ["Customer", s.customerName], ["Address", s.address], ["Date", prettyDate(s.estDate)],
+     ["Prepared by", s.preparedBy], ["Membrane color", s.membraneColor]].forEach(function (x) {
+      if (x[1]) h += '<tr><td class="k">' + x[0] + "</td><td>" + esc(x[1]) + "</td></tr>";
+    });
+    h += "</table>";
+
+    h += "<h2>Roof system</h2><table class=\"items\"><tbody>";
+    h += '<tr><td>Roof area</td><td class="right">' + fmt(o.roofSF) + " sq ft (" + fmt(o.roofSq, 2) + " squares)</td></tr>";
+    h += '<tr><td>Membrane</td><td class="right">' + esc(o.prodName) + ", " + esc(s.rollWidth) + " ft rolls</td></tr>";
+    h += '<tr><td>Attachment</td><td class="right">' + ATT_NAMES[s.attachment] + "</td></tr>";
+    if (o.layersCount) {
+      var tl = []; for (var i = 1; i <= o.layersCount; i++) tl.push(lenLabel(parseFloat(s["insT" + i])) + " in.");
+      h += '<tr><td>Insulation</td><td class="right">EnergyGuard polyiso, ' + o.layersCount + " layer(s): " + tl.join(" + ") + ", R-" + fmt(o.totalR, 1) + " LTTR</td></tr>";
+    }
+    if (o.cbOn) h += '<tr><td>Cover board</td><td class="right">' + (s.coverBoard === "hd" ? "EnergyGuard HD polyiso" : "Gypsum") + ", " + lenLabel(num(s.cbThk)) + " in.</td></tr>";
+    h += '<tr><td>Existing roof</td><td class="right">' + (o.layers ? "Tear off " + fmt(o.layers) + " layer(s) and dispose" : "No tear-off") + "</td></tr>";
+    if (s.warranty !== "none") h += '<tr><td>GAF guarantee</td><td class="right">' + esc({ system: "EverGuard System Pledge NDL", diamond: "EverGuard Diamond Pledge NDL", other: "Guarantee as noted" }[s.warranty]) + " (subject to GAF eligibility)</td></tr>";
+    h += "</tbody></table>";
+
+    h += '<h2>Scope &amp; materials</h2><table class="items"><thead><tr><th>Item</th><th class="right">Quantity</th></tr></thead><tbody>';
+    var g = groupItems(o);
+    SECTION_ORDER.forEach(function (sec) {
+      if (!g[sec] || sec === "Fasteners & plates") return;
+      g[sec].forEach(function (it) { h += "<tr><td>" + esc(it.name) + '</td><td class="right">' + fmt(it.qty) + " " + esc(it.unit) + "</td></tr>"; });
+    });
+    h += '<tr><td>Insulation and membrane fasteners, plates and seam hardware per GAF specification</td><td class="right">Included</td></tr>';
+    if (o.tearOffSq) h += '<tr><td>Tear-off and disposal</td><td class="right">' + fmt(o.tearOffSq, 2) + " squares</td></tr>";
+    h += "</tbody></table>";
+
+    h += "<h2>Price</h2><table class=\"items\"><tbody>";
+    if (s.showPricingOnPrint) {
+      h += "<tr><td>Materials" + (o.matTax ? " (incl. tax)" : "") + '</td><td class="right">' + money(o.materials + o.matTax) + "</td></tr>";
+      h += '<tr><td>Labor, tear-off, equipment, permit and disposal</td><td class="right">' + money(o.laborTotal) + "</td></tr>";
+      if (o.warrantyFee) h += '<tr><td>GAF guarantee</td><td class="right">' + money(o.warrantyFee) + "</td></tr>";
+      if (o.margin) h += '<tr><td>Overhead &amp; profit</td><td class="right">' + money(o.markup) + "</td></tr>";
+    }
+    h += '<tr class="grand"><td>Total</td><td class="right">' + money(o.total) + "</td></tr>";
+    h += '<tr><td>Price per square</td><td class="right">' + money(o.pricePerSquare) + "</td></tr>";
+    h += "</tbody></table>";
+
+    h += "<h2>Notes</h2><ul>";
+    h += "<li>Quantities are estimates from the measurements provided and include the stated waste factors. Final quantities may change after field verification.</li>";
+    h += "<li>Not included unless listed: structural deck repair or replacement, wood blocking and nailers, rooftop equipment disconnects, interior protection and code upgrades.</li>";
+    h += "<li>GAF guarantees require a GAF-eligible system, a qualified contractor and a GAF inspection. Wind coverage and term depend on the system and building.</li>";
+    h += "</ul>";
+    h += '<p class="small">This estimate is not a contract unless signed by both parties.</p>';
+    h += '<div class="sig"><div>Customer signature / date</div><div>Contractor signature / date</div></div>';
+    $("printDoc").innerHTML = h;
+  }
+
+  function update() { var o = calculate(state); render(o); save(); return o; }
+
+  // ---------- events ----------
+  buildGenerated();
+  syncInputsFromState();
+
+  document.querySelectorAll("[data-k]").forEach(function (el) {
+    var ev = (el.tagName === "SELECT" || el.type === "checkbox" || el.type === "date") ? "change" : "input";
+    el.addEventListener(ev, function () {
+      var k = el.getAttribute("data-k");
+      state[k] = el.type === "checkbox" ? el.checked : el.value;
+      if (k === "product") { fillProductLists(); applyDeckSpacing(); }
+      if (k === "rollWidth" || k === "deck") applyDeckSpacing();
+      if (k === "insLayers") showLayerBoxes();
+      if (k === "insPattern" && el.value !== "custom") {
+        var pt = patternFor(el.value);
+        Object.keys(pt).forEach(function (pk) { state[pk] = pt[pk]; document.querySelector('[data-k="' + pk + '"]').value = pt[pk]; });
+      }
+      if (/^i(44|48)[FPC]$/.test(k) && state.insPattern !== "custom") { state.insPattern = "custom"; $("insPattern").value = "custom"; }
+      update();
+    });
+  });
+  document.querySelectorAll("[data-p]").forEach(function (el) {
+    el.addEventListener("input", function () { state.prices[el.getAttribute("data-p")] = el.value; update(); });
+  });
+  $("attMa").addEventListener("click", function () { setAtt("ma"); update(); });
+  $("attFa").addEventListener("click", function () { setAtt("fa"); update(); });
+  $("attIw").addEventListener("click", function () { setAtt("iw"); update(); });
+  $("modeSqft").addEventListener("click", function () { setMode("sqft"); update(); });
+  $("modeSections").addEventListener("click", function () { setMode("sections"); update(); });
+
+  $("sectionsBody").addEventListener("input", function (e) {
+    var tr = e.target.closest("tr"); if (!tr) return;
+    var i = +tr.getAttribute("data-i"); var f = e.target.getAttribute("data-s");
+    if (!f) return;
+    state.sections[i][f] = e.target.value;
+    var area = num(state.sections[i].l) * num(state.sections[i].w);
+    tr.querySelector("[data-area]").innerHTML = area ? fmt(area) : "&ndash;";
+    update();
+  });
+  $("sectionsBody").addEventListener("click", function (e) {
+    if (!e.target.hasAttribute("data-del")) return;
+    var i = +e.target.closest("tr").getAttribute("data-i");
+    state.sections.splice(i, 1);
+    if (!state.sections.length) state.sections.push({ name: "Section 1", l: "", w: "" });
+    renderSections(); update();
+  });
+  $("addSection").addEventListener("click", function () {
+    state.sections.push({ name: "Section " + (state.sections.length + 1), l: "", w: "" });
+    renderSections(); update();
+  });
+
+  $("printBtn").addEventListener("click", function () { window.print(); });
+  $("resetBtn").addEventListener("click", function () {
+    if (!confirm("Clear all inputs and restore defaults?")) return;
+    try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+    state = JSON.parse(JSON.stringify(DEFAULTS)); state.estDate = today();
+    syncInputsFromState(); update();
+  });
+
+  update();
+
+  // exposed for testing
+  window.TpoEstimator = { calculate: calculate, getState: function () { return state; }, defaults: function () { return JSON.parse(JSON.stringify(DEFAULTS)); }, decks: DECKS };
+})();
+</script>
+</body>
+</html>
