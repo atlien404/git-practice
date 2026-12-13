@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas Pinnacle Pristine Roof Estimator</title>
+<style>
+  :root {
+    --bg: #f4f5f7; --card: #ffffff; --ink: #1f2933; --muted: #5f6b76;
+    --line: #d9dee3; --accent: #2f4a5c; --accent2: #e8eef2; --warn: #8a5a00; --warnbg: #fff6e0;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  header { background: var(--accent); color: #fff; padding: 18px 16px; }
+  header h1 { margin: 0; font-size: 1.35rem; font-weight: 700; }
+  header p { margin: 4px 0 0; opacity: .85; font-size: .9rem; }
+  main { max-width: 1100px; margin: 0 auto; padding: 12px; display: grid; gap: 12px; }
+  @media (min-width: 900px) { main { grid-template-columns: 1.1fr .9fr; align-items: start; } .full { grid-column: 1 / -1; } }
+  section.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
+  h2 { font-size: 1.05rem; margin: 0 0 10px; color: var(--accent); border-bottom: 2px solid var(--accent2); padding-bottom: 6px; }
+  h3 { font-size: .95rem; margin: 14px 0 6px; }
+  .grid { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; }
+  .grid3 { display: grid; gap: 10px; grid-template-columns: 1fr 1fr 1fr; }
+  @media (max-width: 480px) { .grid3 { grid-template-columns: 1fr 1fr; } }
+  label { display: block; font-size: .85rem; color: var(--muted); margin-bottom: 3px; }
+  input[type=number], input[type=text], input[type=date], select, textarea {
+    width: 100%; font-size: 16px; padding: 9px 10px; border: 1px solid #c3cbd2; border-radius: 7px; background: #fff; color: var(--ink); }
+  input:focus, select:focus { outline: 2px solid #7fa3b8; border-color: #7fa3b8; }
+  .field { min-width: 0; }
+  .hint { font-size: .78rem; color: var(--muted); margin-top: 3px; }
+  .unverified { color: var(--warn); }
+  .check { display: flex; align-items: center; gap: 8px; font-size: .95rem; padding: 6px 0; color: var(--ink); }
+  .check input { width: 20px; height: 20px; }
+  .seg { display: inline-flex; border: 1px solid #c3cbd2; border-radius: 7px; overflow: hidden; margin-bottom: 10px; }
+  .seg button { border: 0; background: #fff; padding: 9px 14px; font-size: .95rem; cursor: pointer; color: var(--ink); }
+  .seg button.on { background: var(--accent); color: #fff; }
+  table { width: 100%; border-collapse: collapse; font-size: .93rem; }
+  th, td { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: .8rem; color: var(--muted); font-weight: 600; }
+  td.num, th.num { text-align: right; white-space: nowrap; }
+  .sections td { padding: 4px 3px; }
+  .sections input { padding: 7px; }
+  button.btn { border: 1px solid var(--accent); background: var(--accent); color: #fff; padding: 10px 14px; border-radius: 7px; font-size: .95rem; cursor: pointer; }
+  button.btn.secondary { background: #fff; color: var(--accent); }
+  button.btn.small { padding: 6px 10px; font-size: .85rem; }
+  button.link { border: 0; background: none; color: #a33; cursor: pointer; font-size: 1.1rem; padding: 4px 8px; }
+  .row-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .kv { display: flex; justify-content: space-between; gap: 8px; padding: 5px 0; border-bottom: 1px dashed var(--line); font-size: .93rem; }
+  .kv b { font-variant-numeric: tabular-nums; }
+  .big { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+  .big div { background: var(--accent2); border-radius: 8px; padding: 10px; }
+  .big span { display: block; font-size: .78rem; color: var(--muted); }
+  .big b { font-size: 1.3rem; }
+  .note { background: var(--warnbg); color: var(--warn); border-radius: 7px; padding: 8px 10px; font-size: .85rem; margin-top: 8px; }
+  details { margin-top: 8px; }
+  summary { cursor: pointer; color: var(--accent); font-weight: 600; font-size: .92rem; }
+  .total { font-size: 1.15rem; font-weight: 700; }
+  .sticky-bar { display: none; }
+  @media (max-width: 899px) {
+    .sticky-bar { display: flex; position: sticky; bottom: 0; z-index: 5; background: var(--accent); color: #fff;
+      justify-content: space-between; gap: 10px; padding: 10px 14px; font-size: .95rem; box-shadow: 0 -2px 6px rgba(0,0,0,.15); }
+  }
+  footer { max-width: 1100px; margin: 0 auto; padding: 10px 14px 30px; font-size: .8rem; color: var(--muted); }
+  #printDoc { display: none; }
+
+  @media print {
+    @page { margin: 0.6in; }
+    body { background: #fff; font-size: 11pt; }
+    header, main, footer, .sticky-bar { display: none !important; }
+    #printDoc { display: block; color: #000; }
+    #printDoc h1 { font-size: 18pt; margin: 0 0 2px; }
+    #printDoc .sub { color: #444; margin: 0 0 12px; }
+    #printDoc .meta { width: 100%; margin-bottom: 14px; }
+    #printDoc .meta td { border: 0; padding: 3px 6px 3px 0; }
+    #printDoc .meta td.k { color: #444; width: 110px; }
+    #printDoc h2 { font-size: 13pt; margin: 16px 0 6px; border-bottom: 1px solid #999; color: #000; }
+    #printDoc table.items td, #printDoc table.items th { border-bottom: 1px solid #ccc; padding: 5px 4px; }
+    #printDoc .right { text-align: right; }
+    #printDoc .grand td { font-weight: 700; font-size: 12pt; border-top: 2px solid #000; }
+    #printDoc .small { font-size: 9pt; color: #444; margin-top: 14px; }
+    #printDoc .sig { margin-top: 30px; display: flex; gap: 40px; }
+    #printDoc .sig div { flex: 1; border-top: 1px solid #000; padding-top: 4px; font-size: 9pt; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Atlas Pinnacle Pristine Roof Estimator</h1>
+  <p>Architectural shingles with 3M&trade; Scotchgard&trade; Protector &middot; quantities, materials and pricing</p>
+</header>
+
+<main>
+  <!-- LEFT COLUMN: INPUTS -->
+  <div style="display:grid; gap:12px;">
+
+    <section class="card">
+      <h2>1. Project</h2>
+      <div class="grid">
+        <div class="field"><label for="projectName">Project name</label><input type="text" id="projectName" data-k="projectName" placeholder="e.g. Smith residence re-roof"></div>
+        <div class="field"><label for="customerName">Customer name</label><input type="text" id="customerName" data-k="customerName"></div>
+        <div class="field"><label for="address">Job address</label><input type="text" id="address" data-k="address"></div>
+        <div class="field"><label for="estDate">Date</label><input type="date" id="estDate" data-k="estDate"></div>
+        <div class="field"><label for="preparedBy">Prepared by (optional)</label><input type="text" id="preparedBy" data-k="preparedBy"></div>
+        <div class="field"><label for="shingleColor">Shingle color (optional)</label><input type="text" id="shingleColor" data-k="shingleColor" placeholder="e.g. Weathered Wood"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>2. Roof area</h2>
+      <div class="seg" role="tablist">
+        <button type="button" id="modeSquares" data-mode="squares">Total squares</button>
+        <button type="button" id="modeSections" data-mode="sections">Sections (L &times; W)</button>
+      </div>
+      <div id="squaresBox">
+        <div class="field"><label for="totalSquares">Roof area (squares, 1 square = 100 sq ft of roof surface)</label>
+          <input type="number" id="totalSquares" data-k="totalSquares" min="0" step="0.01" inputmode="decimal"></div>
+        <div class="hint">Enter the measured roof-surface area. Pitch is not applied to this number.</div>
+      </div>
+      <div id="sectionsBox" hidden>
+        <div class="field" style="max-width:260px; margin-bottom:8px;"><label for="pitch">Pitch (rise per 12&Prime; run)</label>
+          <select id="pitch" data-k="pitch"></select></div>
+        <table class="sections">
+          <thead><tr><th>Section</th><th>Length (ft)</th><th>Width (ft)</th><th class="num">Plan sq ft</th><th></th></tr></thead>
+          <tbody id="sectionsBody"></tbody>
+        </table>
+        <div class="row-actions"><button type="button" class="btn secondary small" id="addSection">+ Add section</button></div>
+        <div class="hint" style="margin-top:6px;">Enter each roof plane's <b>footprint (plan) dimensions</b>, e.g. from an aerial report's plan view or the building outline. The pitch multiplier converts plan area to roof-surface area. If you already measured along the slope, use "Total squares" instead so pitch isn't counted twice. One pitch is applied to all sections.</div>
+      </div>
+      <div class="kv" style="margin-top:10px;"><span>Roof surface area</span><b id="roofAreaOut">&ndash;</b></div>
+    </section>
+
+    <section class="card">
+      <h2>3. Waste &amp; measurements</h2>
+      <div class="grid3">
+        <div class="field"><label for="roofType">Roof type</label>
+          <select id="roofType" data-k="roofType"><option value="gable">Gable</option><option value="hip">Hip</option><option value="custom">Custom</option></select></div>
+        <div class="field"><label for="waste">Waste factor (%)</label><input type="number" id="waste" data-k="waste" min="0" step="0.5" inputmode="decimal"></div>
+        <div class="field"><label for="layers">Layers to tear off</label><input type="number" id="layers" data-k="layers" min="0" step="1" inputmode="numeric"></div>
+      </div>
+      <div class="hint">Defaults: 10% gable, 15% hip. Edit freely (cut-up roofs often need more).</div>
+      <div class="grid3" style="margin-top:10px;">
+        <div class="field"><label for="eaves">Eaves (LF)</label><input type="number" id="eaves" data-k="eaves" min="0" step="0.1" inputmode="decimal"></div>
+        <div class="field"><label for="rakes">Rakes (LF)</label><input type="number" id="rakes" data-k="rakes" min="0" step="0.1" inputmode="decimal"></div>
+        <div class="field"><label for="hips">Hips (LF)</label><input type="number" id="hips" data-k="hips" min="0" step="0.1" inputmode="decimal"></div>
+        <div class="field"><label for="ridges">Ridges (LF)</label><input type="number" id="ridges" data-k="ridges" min="0" step="0.1" inputmode="decimal"></div>
+        <div class="field"><label for="valleys">Valleys (LF)</label><input type="number" id="valleys" data-k="valleys" min="0" step="0.1" inputmode="decimal"></div>
+        <div class="field"><label for="ridgeVent">Ridge vent (LF, optional)</label><input type="number" id="ridgeVent" data-k="ridgeVent" min="0" step="0.1" inputmode="decimal"></div>
+        <div class="field"><label for="boots">Pipe boots / penetrations</label><input type="number" id="boots" data-k="boots" min="0" step="1" inputmode="numeric"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>4. Accessories &amp; options</h2>
+      <div class="check"><input type="checkbox" id="starterRakes" data-k="starterRakes"><label for="starterRakes" style="margin:0;">Starter on rakes too (required for Atlas up-to-160 mph wind coverage)</label></div>
+      <div class="check"><input type="checkbox" id="highWind" data-k="highWind"><label for="highWind" style="margin:0;">High-wind / steep-slope nailing (6 nails per shingle)</label></div>
+      <div class="hint">Atlas standard is 4 nails per shingle; 6 nails are required on steep slopes over 21/12 and mansards. Atlas's 160 mph coverage upgrade comes from a Signature Select system with Pro-Cut starter on eaves and rakes, not from extra nails.</div>
+
+      <h3>Ice &amp; water (leak barrier)</h3>
+      <div class="grid3">
+        <div class="field"><label for="iwEaveWidth">Eave width (ft)</label><input type="number" id="iwEaveWidth" data-k="iwEaveWidth" min="0" step="0.5" inputmode="decimal"></div>
+        <div class="field"><label for="iwValleyWidth">Valley width (ft)</label><input type="number" id="iwValleyWidth" data-k="iwValleyWidth" min="0" step="0.5" inputmode="decimal"></div>
+      </div>
+      <div class="check"><input type="checkbox" id="iwEaves" data-k="iwEaves"><label for="iwEaves" style="margin:0;">Include eaves</label></div>
+      <div class="check"><input type="checkbox" id="iwValleys" data-k="iwValleys"><label for="iwValleys" style="margin:0;">Include valleys (Atlas: 36&Prime; membrane centered in valley)</label></div>
+      <div class="check"><input type="checkbox" id="iwRakes" data-k="iwRakes"><label for="iwRakes" style="margin:0;">Include rakes (uses eave width)</label></div>
+
+      <h3>Drip edge</h3>
+      <div class="field" style="max-width:300px;"><label for="dripOverride">Drip edge LF (leave blank = eaves + rakes)</label><input type="number" id="dripOverride" data-k="dripOverride" min="0" step="0.1" inputmode="decimal" placeholder="auto"></div>
+
+      <details>
+        <summary>Product coverage settings (advanced)</summary>
+        <div class="hint" style="margin:6px 0;">Defaults come from Atlas data sheets unless marked <span class="unverified">unverified</span>. Change them if your supplier's packaging differs.</div>
+        <div class="grid3">
+          <div class="field"><label for="covBundle">Shingle coverage per bundle (sq ft)</label><input type="number" id="covBundle" data-k="covBundle" min="1" step="0.01" inputmode="decimal"><div class="hint unverified">32.8 default; Atlas does not publish it (see README)</div></div>
+          <div class="field"><label for="bundlesPerSq">Bundles per square</label><input type="number" id="bundlesPerSq" data-k="bundlesPerSq" min="1" step="1" inputmode="numeric"></div>
+          <div class="field"><label for="starterLF">Starter LF per bundle</label><input type="number" id="starterLF" data-k="starterLF" min="1" step="1" inputmode="decimal"></div>
+          <div class="field"><label for="hrLF">Hip &amp; ridge LF per bundle</label><input type="number" id="hrLF" data-k="hrLF" min="1" step="1" inputmode="decimal"></div>
+          <div class="field"><label for="ulRoll">Underlayment net sq ft per roll</label><input type="number" id="ulRoll" data-k="ulRoll" min="1" step="1" inputmode="decimal"><div class="hint">Summit roll = 1,000 sq ft; 917 net with 4&Prime; lap</div></div>
+          <div class="field"><label for="ulLayers">Underlayment layers</label><input type="number" id="ulLayers" data-k="ulLayers" min="1" step="1" inputmode="numeric"><div class="hint">Atlas requires 2 layers on 2/12 to &lt;4/12</div></div>
+          <div class="field"><label for="iwRoll">Ice &amp; water sq ft per roll</label><input type="number" id="iwRoll" data-k="iwRoll" min="1" step="1" inputmode="decimal"></div>
+          <div class="field"><label for="dripLen">Drip edge piece length (ft)</label><input type="number" id="dripLen" data-k="dripLen" min="1" step="1" inputmode="decimal"></div>
+          <div class="field"><label for="ridgeVentLen">Ridge vent piece length (ft)</label><input type="number" id="ridgeVentLen" data-k="ridgeVentLen" min="1" step="1" inputmode="decimal"><div class="hint unverified">4 ft default, unverified</div></div>
+          <div class="field"><label for="nailsStd">Nails per shingle (standard)</label><input type="number" id="nailsStd" data-k="nailsStd" min="1" step="1" inputmode="numeric"></div>
+          <div class="field"><label for="nailsHW">Nails per shingle (high-wind/steep)</label><input type="number" id="nailsHW" data-k="nailsHW" min="1" step="1" inputmode="numeric"></div>
+          <div class="field"><label for="nailsPerLb">Coil roofing nails per lb</label><input type="number" id="nailsPerLb" data-k="nailsPerLb" min="1" step="1" inputmode="numeric"><div class="hint unverified">300 default, unverified; check the box</div></div>
+          <div class="field"><label for="accessoryNails">Extra nails for starter, hip/ridge, underlayment (%)</label><input type="number" id="accessoryNails" data-k="accessoryNails" min="0" step="1" inputmode="decimal"><div class="hint unverified">10% default allowance</div></div>
+        </div>
+      </details>
+    </section>
+
+    <section class="card">
+      <h2>5. Pricing (optional)</h2>
+      <div class="hint" style="margin-bottom:8px;">All prices are blank placeholders. Enter your own costs. Material prices are per unit shown.</div>
+      <div class="grid3">
+        <div class="field"><label for="pShingle">Shingles ($/bundle)</label><input type="number" id="pShingle" data-k="pShingle" min="0" step="0.01" inputmode="decimal" placeholder="$ / bundle"></div>
+        <div class="field"><label for="pStarter">Starter ($/bundle)</label><input type="number" id="pStarter" data-k="pStarter" min="0" step="0.01" inputmode="decimal" placeholder="$ / bundle"></div>
+        <div class="field"><label for="pHR">Hip &amp; ridge ($/bundle)</label><input type="number" id="pHR" data-k="pHR" min="0" step="0.01" inputmode="decimal" placeholder="$ / bundle"></div>
+        <div class="field"><label for="pUL">Underlayment ($/roll)</label><input type="number" id="pUL" data-k="pUL" min="0" step="0.01" inputmode="decimal" placeholder="$ / roll"></div>
+        <div class="field"><label for="pIW">Ice &amp; water ($/roll)</label><input type="number" id="pIW" data-k="pIW" min="0" step="0.01" inputmode="decimal" placeholder="$ / roll"></div>
+        <div class="field"><label for="pDrip">Drip edge ($/piece)</label><input type="number" id="pDrip" data-k="pDrip" min="0" step="0.01" inputmode="decimal" placeholder="$ / piece"></div>
+        <div class="field"><label for="pNails">Nails ($/lb)</label><input type="number" id="pNails" data-k="pNails" min="0" step="0.01" inputmode="decimal" placeholder="$ / lb"></div>
+        <div class="field"><label for="pBoot">Pipe boot ($/each)</label><input type="number" id="pBoot" data-k="pBoot" min="0" step="0.01" inputmode="decimal" placeholder="$ / each"></div>
+        <div class="field"><label for="pRV">Ridge vent ($/piece)</label><input type="number" id="pRV" data-k="pRV" min="0" step="0.01" inputmode="decimal" placeholder="$ / piece"></div>
+        <div class="field"><label for="pMisc">Other materials ($ flat)</label><input type="number" id="pMisc" data-k="pMisc" min="0" step="0.01" inputmode="decimal" placeholder="$"></div>
+        <div class="field"><label for="matTax">Material sales tax (%)</label><input type="number" id="matTax" data-k="matTax" min="0" step="0.01" inputmode="decimal" placeholder="0"></div>
+      </div>
+      <h3>Labor &amp; other costs</h3>
+      <div class="grid3">
+        <div class="field"><label for="pLabor">Install labor ($/square)</label><input type="number" id="pLabor" data-k="pLabor" min="0" step="0.01" inputmode="decimal" placeholder="$ / sq"></div>
+        <div class="field"><label for="pTearoff">Tear-off labor ($/square/layer)</label><input type="number" id="pTearoff" data-k="pTearoff" min="0" step="0.01" inputmode="decimal" placeholder="$ / sq / layer"></div>
+        <div class="field"><label for="pDisposal">Disposal / dumpster ($ flat)</label><input type="number" id="pDisposal" data-k="pDisposal" min="0" step="0.01" inputmode="decimal" placeholder="$"></div>
+        <div class="field"><label for="steepFrom">Steep charge starts at pitch</label>
+          <select id="steepFrom" data-k="steepFrom"></select></div>
+        <div class="field"><label for="pSteep">Steep-pitch extra ($/square)</label><input type="number" id="pSteep" data-k="pSteep" min="0" step="0.01" inputmode="decimal" placeholder="$ / sq"></div>
+        <div class="field"><label for="margin">Overhead &amp; profit margin (%)</label><input type="number" id="margin" data-k="margin" min="0" max="99" step="0.5" inputmode="decimal" placeholder="0"></div>
+      </div>
+      <div class="hint">Margin is applied as a markup on cost: price = cost &divide; (1 &minus; margin).</div>
+      <div class="check"><input type="checkbox" id="showPricingOnPrint" data-k="showPricingOnPrint"><label for="showPricingOnPrint" style="margin:0;">Show price breakdown on the printed estimate (otherwise only the total shows)</label></div>
+    </section>
+  </div>
+
+  <!-- RIGHT COLUMN: RESULTS -->
+  <div style="display:grid; gap:12px;">
+    <section class="card" id="resultsCard">
+      <h2>Material list</h2>
+      <div class="big">
+        <div><span>Pinnacle Pristine bundles</span><b id="outBundles">&ndash;</b></div>
+        <div><span>Squares to order (incl. waste)</span><b id="outOrderSq">&ndash;</b></div>
+      </div>
+      <table id="matTable">
+        <thead><tr><th>Item</th><th>Product (Atlas)</th><th class="num">Qty</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div id="notes"></div>
+    </section>
+
+    <section class="card" id="priceCard">
+      <h2>Pricing summary</h2>
+      <div id="priceOut"></div>
+    </section>
+
+    <section class="card">
+      <h2>Actions</h2>
+      <div class="row-actions" style="margin-top:0;">
+        <button type="button" class="btn" id="printBtn">Print / Save as PDF</button>
+        <button type="button" class="btn secondary" id="resetBtn">Reset all</button>
+      </div>
+      <div class="hint" style="margin-top:6px;">Inputs are saved automatically in this browser. Estimates are for planning; verify quantities against a measurement report and local code.</div>
+    </section>
+  </div>
+</main>
+
+<div class="sticky-bar"><span id="sbBundles"></span><span id="sbTotal"></span></div>
+
+<footer>Built for estimating Atlas&reg; Pinnacle&reg; Pristine shingles. Product names are trademarks of their owners. Not affiliated with Atlas Roofing Corporation.</footer>
+
+<div id="printDoc"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  var STORE_KEY = "atlasPinnaclePristineEstimator.v1";
+
+  var DEFAULTS = {
+    projectName: "", customerName: "", address: "", estDate: "", preparedBy: "", shingleColor: "",
+    mode: "squares", totalSquares: "", pitch: "6", sections: [{ name: "Section 1", l: "", w: "" }],
+    roofType: "gable", waste: "10", layers: "1",
+    eaves: "", rakes: "", hips: "", ridges: "", valleys: "", ridgeVent: "", boots: "",
+    starterRakes: false, highWind: false,
+    iwEaveWidth: "3", iwValleyWidth: "3", iwEaves: true, iwValleys: true, iwRakes: false,
+    dripOverride: "",
+    covBundle: "32.8", bundlesPerSq: "3", starterLF: "140", hrLF: "31", ulRoll: "917", ulLayers: "1",
+    iwRoll: "195", dripLen: "10", ridgeVentLen: "4", nailsStd: "4", nailsHW: "6", nailsPerLb: "300", accessoryNails: "10",
+    pShingle: "", pStarter: "", pHR: "", pUL: "", pIW: "", pDrip: "", pNails: "", pBoot: "", pRV: "", pMisc: "",
+    matTax: "", pLabor: "", pTearoff: "", pDisposal: "", steepFrom: "7", pSteep: "", margin: "",
+    showPricingOnPrint: false
+  };
+
+  var PITCHES = [];
+  for (var r = 2; r <= 12; r++) PITCHES.push(r);
+  PITCHES.push(13, 14, 15, 16, 18, 21);
+
+  function pitchFactor(rise) { rise = num(rise); return Math.sqrt(144 + rise * rise) / 12; }
+  function num(v) { var n = parseFloat(v); return isFinite(n) && n > 0 ? n : 0; }
+  function ceilSafe(x) { return x <= 1e-9 ? 0 : Math.ceil(x - 1e-9); }
+  function plural(n, w) { return fmt(n) + " " + w + (n === 1 ? "" : "s"); }
+  function fmt(n, d) { d = d === undefined ? 0 : d; return n.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }); }
+  function money(n) { return n.toLocaleString("en-US", { style: "currency", currency: "USD" }); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+
+  var state = load();
+
+  function load() {
+    var s = JSON.parse(JSON.stringify(DEFAULTS));
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (raw) {
+        var saved = JSON.parse(raw);
+        Object.keys(DEFAULTS).forEach(function (k) { if (saved[k] !== undefined) s[k] = saved[k]; });
+        if (!Array.isArray(s.sections) || !s.sections.length) s.sections = [{ name: "Section 1", l: "", w: "" }];
+      }
+    } catch (e) { /* storage unavailable: run without saving */ }
+    if (!s.estDate) s.estDate = today();
+    return s;
+  }
+  function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {} }
+  function today() {
+    var d = new Date(); var m = String(d.getMonth() + 1).padStart(2, "0"); var day = String(d.getDate()).padStart(2, "0");
+    return d.getFullYear() + "-" + m + "-" + day;
+  }
+  function prettyDate(iso) {
+    if (!iso) return "";
+    var p = iso.split("-"); if (p.length !== 3) return iso;
+    var d = new Date(+p[0], +p[1] - 1, +p[2]);
+    return d.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+  }
+
+  // ---------- calculation ----------
+  function calculate(s) {
+    var o = {}, notes = [];
+    var roofSqFt;
+    if (s.mode === "sections") {
+      var plan = 0;
+      (s.sections || []).forEach(function (sec) { plan += num(sec.l) * num(sec.w); });
+      o.planSqFt = plan;
+      o.pitchFactor = pitchFactor(s.pitch);
+      roofSqFt = plan * o.pitchFactor;
+    } else {
+      roofSqFt = num(s.totalSquares) * 100;
+    }
+    o.roofSqFt = roofSqFt;
+    o.roofSquares = roofSqFt / 100;
+
+    var waste = num(s.waste);
+    o.waste = waste;
+    o.orderSqFt = roofSqFt * (1 + waste / 100);
+    o.orderSquares = o.orderSqFt / 100;
+
+    var cov = num(s.covBundle) || 32.8;
+    o.shingleBundles = ceilSafe(o.orderSqFt / cov);
+    o.bundlesBySqRule = ceilSafe(o.orderSquares) * (num(s.bundlesPerSq) || 3);
+
+    // starter
+    var starterLF = num(s.eaves) + (s.starterRakes ? num(s.rakes) : 0);
+    o.starterLF = starterLF;
+    o.starterBundles = ceilSafe(starterLF / (num(s.starterLF) || 140));
+
+    // hip & ridge
+    var hrLF = num(s.hips) + num(s.ridges);
+    o.hrLF = hrLF;
+    o.hrBundles = ceilSafe(hrLF / (num(s.hrLF) || 31));
+
+    // underlayment (reduce by area covered by ice & water)
+    var iwSqFt = 0;
+    if (s.iwEaves) iwSqFt += num(s.eaves) * num(s.iwEaveWidth);
+    if (s.iwRakes) iwSqFt += num(s.rakes) * num(s.iwEaveWidth);
+    if (s.iwValleys) iwSqFt += num(s.valleys) * num(s.iwValleyWidth);
+    o.iwSqFt = iwSqFt;
+    o.iwRolls = ceilSafe(iwSqFt / (num(s.iwRoll) || 195));
+
+    var ulLayers = Math.max(1, Math.round(num(s.ulLayers) || 1));
+    o.ulLayers = ulLayers;
+    o.ulSqFt = Math.max(0, roofSqFt - iwSqFt) * ulLayers;
+    o.ulRolls = ceilSafe(o.ulSqFt / (num(s.ulRoll) || 917));
+    if (roofSqFt > 0 && iwSqFt > roofSqFt) notes.push("Ice & water area is larger than the roof area. Check widths and lengths.");
+
+    // drip edge
+    var dripLF = s.dripOverride !== "" && s.dripOverride !== null && s.dripOverride !== undefined ? num(s.dripOverride) : num(s.eaves) + num(s.rakes);
+    o.dripLF = dripLF;
+    o.dripPieces = ceilSafe(dripLF / (num(s.dripLen) || 10));
+
+    // nails
+    var nps = s.highWind ? (num(s.nailsHW) || 6) : (num(s.nailsStd) || 4);
+    o.nailsPerShingle = nps;
+    var shingleCount = o.shingleBundles * cov / 1.75; // 42" x 6" exposure = 1.75 sq ft per shingle
+    o.shingleCount = shingleCount;
+    o.nails = ceilSafe(shingleCount * nps * (1 + num(s.accessoryNails) / 100));
+    o.nailLbs = ceilSafe(o.nails / (num(s.nailsPerLb) || 300));
+
+    o.boots = Math.round(num(s.boots));
+    o.ridgeVentLF = num(s.ridgeVent);
+    o.ridgeVentPieces = ceilSafe(o.ridgeVentLF / (num(s.ridgeVentLen) || 4));
+
+    var layers = num(s.layers);
+    o.layers = layers;
+    o.tearOffSquares = o.roofSquares * layers;
+    o.dumpsterSquares = o.tearOffSquares;
+
+    if (s.mode === "sections" && num(s.pitch) < 4) notes.push("Pitch is below 4/12: Atlas requires low-slope application (double underlayment, or WeatherMaster over the deck).");
+    if (s.mode === "sections" && num(s.pitch) > 21) notes.push("Pitch over 21/12: Atlas requires 6 nails per shingle and hand-sealing.");
+
+    // pricing
+    var items = [
+      ["Pinnacle Pristine shingles", o.shingleBundles, "bundle", num(s.pShingle)],
+      ["Pro-Cut starter", o.starterBundles, "bundle", num(s.pStarter)],
+      ["Hip & ridge", o.hrBundles, "bundle", num(s.pHR)],
+      ["Underlayment", o.ulRolls, "roll", num(s.pUL)],
+      ["Ice & water", o.iwRolls, "roll", num(s.pIW)],
+      ["Drip edge", o.dripPieces, "piece", num(s.pDrip)],
+      ["Coil roofing nails", o.nailLbs, "lb", num(s.pNails)],
+      ["Pipe boots", o.boots, "each", num(s.pBoot)],
+      ["Ridge vent", o.ridgeVentPieces, "piece", num(s.pRV)]
+    ].map(function (x) { return { name: x[0], qty: x[1], unit: x[2], price: x[3], ext: x[1] * x[3] }; });
+    o.materialItems = items;
+    var matSub = items.reduce(function (a, b) { return a + b.ext; }, 0) + num(s.pMisc);
+    o.misc = num(s.pMisc);
+    o.materials = matSub;
+    o.matTax = matSub * num(s.matTax) / 100;
+
+    o.labor = o.roofSquares * num(s.pLabor);
+    o.tearOff = o.tearOffSquares * num(s.pTearoff);
+    o.disposal = num(s.pDisposal);
+    var steepApplies = s.mode === "sections" && num(s.pitch) >= num(s.steepFrom) && num(s.steepFrom) > 0;
+    o.steepApplies = steepApplies;
+    o.steep = steepApplies ? o.roofSquares * num(s.pSteep) : 0;
+    o.laborTotal = o.labor + o.tearOff + o.disposal + o.steep;
+
+    o.cost = o.materials + o.matTax + o.laborTotal;
+    var m = Math.min(num(s.margin), 99) / 100;
+    o.margin = m;
+    o.total = m > 0 ? o.cost / (1 - m) : o.cost;
+    o.markup = o.total - o.cost;
+    o.pricePerSquare = o.roofSquares > 0 ? o.total / o.roofSquares : 0;
+    o.notes = notes;
+    return o;
+  }
+
+  // ---------- UI binding ----------
+  var $ = function (id) { return document.getElementById(id); };
+
+  function fillPitchSelects() {
+    ["pitch", "steepFrom"].forEach(function (id) {
+      var sel = $(id);
+      sel.innerHTML = PITCHES.map(function (p) {
+        return '<option value="' + p + '">' + p + '/12' + (id === "pitch" ? "  (x" + pitchFactor(p).toFixed(3) + ")" : "") + "</option>";
+      }).join("");
+    });
+  }
+
+  function syncInputsFromState() {
+    document.querySelectorAll("[data-k]").forEach(function (el) {
+      var k = el.getAttribute("data-k");
+      if (el.type === "checkbox") el.checked = !!state[k];
+      else el.value = state[k] == null ? "" : state[k];
+    });
+    setMode(state.mode);
+    renderSections();
+  }
+
+  function setMode(mode) {
+    state.mode = mode === "sections" ? "sections" : "squares";
+    $("modeSquares").classList.toggle("on", state.mode === "squares");
+    $("modeSections").classList.toggle("on", state.mode === "sections");
+    $("squaresBox").hidden = state.mode !== "squares";
+    $("sectionsBox").hidden = state.mode !== "sections";
+  }
+
+  function renderSections() {
+    var tb = $("sectionsBody");
+    tb.innerHTML = state.sections.map(function (sec, i) {
+      var area = num(sec.l) * num(sec.w);
+      return '<tr data-i="' + i + '">' +
+        '<td><input type="text" data-s="name" value="' + esc(sec.name) + '" aria-label="Section name"></td>' +
+        '<td><input type="number" data-s="l" min="0" step="0.1" inputmode="decimal" value="' + esc(sec.l) + '" aria-label="Length"></td>' +
+        '<td><input type="number" data-s="w" min="0" step="0.1" inputmode="decimal" value="' + esc(sec.w) + '" aria-label="Width"></td>' +
+        '<td class="num" data-area>' + (area ? fmt(area) : "&ndash;") + "</td>" +
+        '<td><button type="button" class="link" data-del aria-label="Remove section">&times;</button></td></tr>';
+    }).join("");
+  }
+
+  function render(o) {
+    $("roofAreaOut").textContent = fmt(o.roofSquares, 2) + " sq (" + fmt(o.roofSqFt) + " sq ft)" +
+      (state.mode === "sections" ? "  · plan " + fmt(o.planSqFt) + " sq ft × " + o.pitchFactor.toFixed(3) : "");
+    $("outBundles").textContent = fmt(o.shingleBundles);
+    $("outOrderSq").textContent = fmt(o.orderSquares, 2);
+
+    var rows = [
+      ["Field shingles", "Pinnacle&reg; Pristine", plural(o.shingleBundles, "bundle"), fmt(o.orderSqFt) + " sq ft incl. " + fmt(o.waste, 1) + "% waste · " + fmt(o.bundlesBySqRule) + " if using " + esc(state.bundlesPerSq) + " bundles per whole square"],
+      ["Starter", "Pro-Cut&reg; HP42&reg; Starter", plural(o.starterBundles, "bundle"), fmt(o.starterLF) + " LF" + (state.starterRakes ? " (eaves + rakes)" : " (eaves)")],
+      ["Hip &amp; ridge", "Pro-Cut&reg; Hip &amp; Ridge", plural(o.hrBundles, "bundle"), fmt(o.hrLF) + " LF (hips + ridges)"],
+      ["Underlayment", "Summit&reg; synthetic", plural(o.ulRolls, "roll"), fmt(o.ulSqFt) + " sq ft" + (o.ulLayers > 1 ? " (" + o.ulLayers + " layers)" : "") + ", less ice &amp; water area"],
+      ["Ice &amp; water", "WeatherMaster&reg; Ice &amp; Water 200", plural(o.iwRolls, "roll"), fmt(o.iwSqFt) + " sq ft"],
+      ["Drip edge", "Corrosion-resistant drip edge", fmt(o.dripPieces) + " pcs", fmt(o.dripLF) + " LF @ " + esc(state.dripLen) + " ft"],
+      ["Coil roofing nails", "11–12 ga, 3/8&Prime; head", fmt(o.nailLbs) + " lb", "≈ " + fmt(o.nails) + " nails @ " + o.nailsPerShingle + "/shingle + " + esc(state.accessoryNails) + "% accessories"],
+      ["Pipe boots", "Pipe flashings", fmt(o.boots), ""],
+      ["Ridge vent", "Ridge vent", fmt(o.ridgeVentPieces) + " pcs", fmt(o.ridgeVentLF) + " LF @ " + esc(state.ridgeVentLen) + " ft"],
+      ["Tear-off / dumpster", "", fmt(o.tearOffSquares, 2) + " sq", fmt(o.roofSquares, 2) + " sq × " + fmt(o.layers) + " layer(s)"]
+    ];
+    $("matTable").querySelector("tbody").innerHTML = rows.map(function (r) {
+      return "<tr><td>" + r[0] + (r[3] ? '<div class="hint">' + r[3] + "</div>" : "") + "</td><td>" + r[1] + '</td><td class="num"><b>' + r[2] + "</b></td></tr>";
+    }).join("");
+    $("notes").innerHTML = o.notes.map(function (n) { return '<div class="note">' + esc(n) + "</div>"; }).join("");
+
+    var p = "";
+    p += '<div class="kv"><span>Materials</span><b>' + money(o.materials) + "</b></div>";
+    if (o.matTax) p += '<div class="kv"><span>Material sales tax (' + esc(state.matTax) + "%)</span><b>" + money(o.matTax) + "</b></div>";
+    p += '<div class="kv"><span>Install labor</span><b>' + money(o.labor) + "</b></div>";
+    p += '<div class="kv"><span>Tear-off labor</span><b>' + money(o.tearOff) + "</b></div>";
+    p += '<div class="kv"><span>Disposal / dumpster</span><b>' + money(o.disposal) + "</b></div>";
+    if (state.mode === "sections") p += '<div class="kv"><span>Steep-pitch extra' + (o.steepApplies ? "" : " (not applied)") + "</span><b>" + money(o.steep) + "</b></div>";
+    p += '<div class="kv"><span>Cost subtotal</span><b>' + money(o.cost) + "</b></div>";
+    if (o.margin) p += '<div class="kv"><span>Overhead &amp; profit (' + esc(state.margin) + "% margin)</span><b>" + money(o.markup) + "</b></div>";
+    p += '<div class="kv total"><span>Total price</span><b id="totalOut">' + money(o.total) + "</b></div>";
+    p += '<div class="kv"><span>Price per square</span><b>' + money(o.pricePerSquare) + "</b></div>";
+    $("priceOut").innerHTML = p;
+
+    $("sbBundles").textContent = plural(o.shingleBundles, "bundle");
+    $("sbTotal").textContent = o.total ? money(o.total) : fmt(o.roofSquares, 2) + " sq";
+
+    buildPrint(o);
+  }
+
+  function buildPrint(o) {
+    var s = state;
+    var h = "";
+    h += "<h1>Roofing Estimate</h1>";
+    h += '<p class="sub">Atlas&reg; Pinnacle&reg; Pristine architectural shingles with 3M&trade; Scotchgard&trade; Protector</p>';
+    h += '<table class="meta">';
+    [["Project", s.projectName], ["Customer", s.customerName], ["Address", s.address], ["Date", prettyDate(s.estDate)],
+     ["Prepared by", s.preparedBy], ["Color", s.shingleColor]].forEach(function (x) {
+      if (x[1]) h += '<tr><td class="k">' + x[0] + '</td><td>' + esc(x[1]) + "</td></tr>";
+    });
+    h += "</table>";
+
+    h += "<h2>Roof</h2><table class=\"items\"><tbody>";
+    h += '<tr><td>Roof area</td><td class="right">' + fmt(o.roofSquares, 2) + " squares (" + fmt(o.roofSqFt) + " sq ft)</td></tr>";
+    if (s.mode === "sections") h += '<tr><td>Pitch</td><td class="right">' + esc(s.pitch) + "/12</td></tr>";
+    h += '<tr><td>Roof type / waste</td><td class="right">' + esc(s.roofType.charAt(0).toUpperCase() + s.roofType.slice(1)) + " / " + fmt(o.waste, 1) + "%</td></tr>";
+    h += '<tr><td>Existing layers to remove</td><td class="right">' + fmt(o.layers) + "</td></tr>";
+    h += "</tbody></table>";
+
+    h += '<h2>Materials</h2><table class="items"><thead><tr><th>Item</th><th>Product</th><th class="right">Quantity</th></tr></thead><tbody>';
+    [["Field shingles", "Pinnacle Pristine", plural(o.shingleBundles, "bundle")],
+     ["Starter", "Pro-Cut HP42 Starter", plural(o.starterBundles, "bundle")],
+     ["Hip & ridge", "Pro-Cut Hip & Ridge", plural(o.hrBundles, "bundle")],
+     ["Underlayment", "Summit synthetic", plural(o.ulRolls, "roll")],
+     ["Ice & water barrier", "WeatherMaster Ice & Water 200", plural(o.iwRolls, "roll")],
+     ["Drip edge", "", fmt(o.dripPieces) + " pcs (" + esc(s.dripLen) + " ft)"],
+     ["Roofing nails", "Coil roofing nails", fmt(o.nailLbs) + " lb"],
+     ["Pipe boots", "", fmt(o.boots)],
+     ["Ridge vent", "", fmt(o.ridgeVentPieces) + " pcs"],
+     ["Tear-off & disposal", "", fmt(o.tearOffSquares, 2) + " squares"]
+    ].forEach(function (r) {
+      if ((r[0] === "Ridge vent" && !o.ridgeVentLF) || (r[0] === "Pipe boots" && !o.boots)) return;
+      h += "<tr><td>" + r[0] + "</td><td>" + r[1] + '</td><td class="right">' + r[2] + "</td></tr>";
+    });
+    h += "</tbody></table>";
+
+    h += '<h2>Price</h2><table class="items"><tbody>';
+    if (s.showPricingOnPrint) {
+      h += '<tr><td>Materials' + (o.matTax ? " (incl. tax)" : "") + '</td><td class="right">' + money(o.materials + o.matTax) + "</td></tr>";
+      h += '<tr><td>Labor, tear-off &amp; disposal</td><td class="right">' + money(o.laborTotal) + "</td></tr>";
+      if (o.margin) h += '<tr><td>Overhead &amp; profit</td><td class="right">' + money(o.markup) + "</td></tr>";
+    }
+    h += '<tr class="grand"><td>Total</td><td class="right">' + money(o.total) + "</td></tr>";
+    h += '<tr><td>Price per square</td><td class="right">' + money(o.pricePerSquare) + "</td></tr>";
+    h += "</tbody></table>";
+
+    h += '<p class="small">Quantities are estimates based on the measurements provided and include the stated waste factor. Final quantities may change after inspection (decking replacement, hidden damage, code requirements). This estimate is not a contract unless signed by both parties.</p>';
+    h += '<div class="sig"><div>Customer signature / date</div><div>Contractor signature / date</div></div>';
+    $("printDoc").innerHTML = h;
+  }
+
+  function update() { var o = calculate(state); render(o); save(); return o; }
+
+  // ---------- events ----------
+  fillPitchSelects();
+  syncInputsFromState();
+
+  document.querySelectorAll("[data-k]").forEach(function (el) {
+    var ev = (el.tagName === "SELECT" || el.type === "checkbox" || el.type === "date") ? "change" : "input";
+    el.addEventListener(ev, function () {
+      var k = el.getAttribute("data-k");
+      state[k] = el.type === "checkbox" ? el.checked : el.value;
+      if (k === "roofType") {
+        if (el.value === "gable") { state.waste = "10"; $("waste").value = "10"; }
+        if (el.value === "hip") { state.waste = "15"; $("waste").value = "15"; }
+      }
+      if (k === "waste" && state.roofType !== "custom") { state.roofType = "custom"; $("roofType").value = "custom"; }
+      update();
+    });
+  });
+
+  $("waste").addEventListener("input", function () {});
+  $("modeSquares").addEventListener("click", function () { setMode("squares"); update(); });
+  $("modeSections").addEventListener("click", function () { setMode("sections"); update(); });
+
+  $("sectionsBody").addEventListener("input", function (e) {
+    var tr = e.target.closest("tr"); if (!tr) return;
+    var i = +tr.getAttribute("data-i"); var f = e.target.getAttribute("data-s");
+    if (!f) return;
+    state.sections[i][f] = e.target.value;
+    var area = num(state.sections[i].l) * num(state.sections[i].w);
+    tr.querySelector("[data-area]").innerHTML = area ? fmt(area) : "&ndash;";
+    update();
+  });
+  $("sectionsBody").addEventListener("click", function (e) {
+    if (!e.target.hasAttribute("data-del")) return;
+    var i = +e.target.closest("tr").getAttribute("data-i");
+    state.sections.splice(i, 1);
+    if (!state.sections.length) state.sections.push({ name: "Section 1", l: "", w: "" });
+    renderSections(); update();
+  });
+  $("addSection").addEventListener("click", function () {
+    state.sections.push({ name: "Section " + (state.sections.length + 1), l: "", w: "" });
+    renderSections(); update();
+  });
+
+  $("printBtn").addEventListener("click", function () { window.print(); });
+  $("resetBtn").addEventListener("click", function () {
+    if (!confirm("Clear all inputs and restore defaults?")) return;
+    try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+    state = JSON.parse(JSON.stringify(DEFAULTS)); state.estDate = today();
+    syncInputsFromState(); update();
+  });
+
+  update();
+
+  // exposed for testing
+  window.RoofEstimator = { calculate: calculate, getState: function () { return state; }, pitchFactor: pitchFactor };
+})();
+</script>
+</body>
+</html>
