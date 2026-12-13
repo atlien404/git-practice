@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Scan to request a roofing quote</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #fff; color: #1c2830; }
+  body {
+    display: flex; align-items: center; justify-content: center;
+    font: 18px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  main { text-align: center; padding: 24px; max-width: 640px; }
+  img { width: min(86vw, 480px); height: auto; }
+  p { margin: 22px 0 0; font-size: 1.65rem; font-weight: 700; }
+  @media print {
+    @page { margin: 0.6in; }
+    body { display: block; }
+    main { padding: 0; max-width: none; }
+    img { width: 4.8in; }
+    p { font-size: 22pt; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <img src="qr-code.png" width="784" height="784" alt="QR code for the roofing quote form">
+  <p>Scan to request a roofing quote</p>
+</main>
+</body>
+</html>

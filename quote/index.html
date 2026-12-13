@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Request a Roofing Quote</title>
+<script>
+  if (/[?&]sent=1(?:&|$)/.test(location.search) || location.hash === "#thanks") {
+    document.documentElement.classList.add("sent");
+  }
+</script>
+<style>
+  :root {
+    --bg: #f3f5f7; --card: #fff; --ink: #1c2830; --muted: #5c6b76;
+    --line: #d5dde3; --accent: #2f4a5c; --accent2: #e7eef3; --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 17px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  header { background: var(--accent); color: #fff; padding: 22px 18px 20px; }
+  header h1 { margin: 0; font-size: 1.55rem; font-weight: 700; letter-spacing: -0.02em; }
+  header p { margin: 6px 0 0; font-size: 1rem; opacity: .92; }
+  main { max-width: 560px; margin: 0 auto; padding: 16px 14px 40px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
+  .intro { margin: 0 0 14px; color: var(--ink); }
+  label, .group-label { display: block; font-size: .92rem; font-weight: 650; margin: 14px 0 6px; }
+  .req { font-weight: 500; color: var(--muted); }
+  input[type=text], input[type=tel], input[type=email], textarea {
+    width: 100%; font: inherit; font-size: 16px; padding: 14px 12px; border: 1px solid #c3ced6;
+    border-radius: 10px; background: #fff; color: var(--ink); min-height: 52px;
+  }
+  textarea { min-height: 120px; resize: vertical; }
+  input:focus, textarea:focus { outline: 3px solid #9eb6c6; border-color: #7fa3b8; }
+  .choices { display: flex; flex-wrap: wrap; gap: 8px; }
+  .choice {
+    display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 10px 14px;
+    border: 1px solid #c3ced6; border-radius: 10px; background: #fff; flex: 1 1 calc(50% - 8px);
+    font-size: 1rem;
+  }
+  .choice input { width: 22px; height: 22px; margin: 0; flex: none; }
+  .choice:has(input:checked) { border-color: var(--accent); background: var(--accent2); font-weight: 650; }
+  button.send {
+    width: 100%; margin-top: 18px; min-height: 56px; border: 0; border-radius: 12px;
+    background: var(--accent); color: #fff; font: inherit; font-size: 1.1rem; font-weight: 700;
+    cursor: pointer;
+  }
+  button.send:disabled { opacity: .7; }
+  .fine { margin: 12px 0 0; font-size: .85rem; color: var(--muted); }
+  .hp { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+  #thanksCard { display: none; text-align: center; padding: 36px 20px; }
+  html.sent #formCard { display: none; }
+  html.sent #thanksCard { display: block; }
+  .mark {
+    width: 64px; height: 64px; margin: 0 auto 14px; border-radius: 50%;
+    background: #e5f4ea; color: #146c36; font-size: 2rem; line-height: 64px; font-weight: 700;
+  }
+  #thanksCard h2 { margin: 0 0 8px; font-size: 1.45rem; }
+  #thanksCard p { margin: 0 0 18px; color: var(--muted); }
+  a.again {
+    display: inline-block; min-height: 52px; line-height: 52px; padding: 0 18px;
+    border-radius: 12px; background: var(--accent); color: #fff; text-decoration: none; font-weight: 700;
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Request a Roofing Quote</h1>
+  <p>From William Barnes</p>
+</header>
+<main>
+  <section class="card" id="formCard">
+    <p class="intro">Share the property and what you need. William Barnes will follow up.</p>
+
+    <!--
+      Destination inbox for quote requests. Change this address in the form
+      action below if they should go somewhere else. FormSubmit delivers the
+      message. There is no server on this site.
+
+      QUOTE_EMAIL = barnes.william.1210@gmail.com
+
+      _next is a full address on purpose. FormSubmit sends the browser there
+      after a successful submit, and a relative link would point at FormSubmit
+      instead of this page. ?sent=1 (and #thanks) shows the thank-you message.
+    -->
+    <form id="quoteForm" action="https://formsubmit.co/barnes.william.1210@gmail.com" method="POST" accept-charset="UTF-8">
+      <input type="hidden" name="_subject" value="New quote request">
+      <input type="hidden" name="_template" value="table">
+      <input type="hidden" name="_captcha" value="true">
+      <input type="hidden" name="_next" value="https://atlien404.github.io/git-practice/quote/?sent=1#thanks">
+      <div class="hp">
+        <label for="honey">Leave this blank</label>
+        <input type="text" id="honey" name="_honey" tabindex="-1" autocomplete="off">
+      </div>
+
+      <label for="name">Name <span class="req">(required)</span></label>
+      <input type="text" id="name" name="name" required autocomplete="name" placeholder="Your name">
+
+      <label for="company">Company <span class="req">(optional)</span></label>
+      <input type="text" id="company" name="company" autocomplete="organization" placeholder="If this is for a business">
+
+      <label for="phone">Phone <span class="req">(required)</span></label>
+      <input type="tel" id="phone" name="phone" required autocomplete="tel" inputmode="tel" placeholder="(555) 010-0199">
+
+      <label for="email">Email <span class="req">(required)</span></label>
+      <input type="email" id="email" name="email" required autocomplete="email" inputmode="email" placeholder="you@example.com">
+
+      <label for="address">Property address</label>
+      <input type="text" id="address" name="Property address" autocomplete="street-address" placeholder="Street, city, state">
+
+      <div class="group-label" id="typeLabel">Property type</div>
+      <div class="choices" role="radiogroup" aria-labelledby="typeLabel">
+        <label class="choice"><input type="radio" name="Property type" value="Commercial"> Commercial</label>
+        <label class="choice"><input type="radio" name="Property type" value="Residential"> Residential</label>
+        <label class="choice"><input type="radio" name="Property type" value="Other"> Other</label>
+      </div>
+
+      <div class="group-label" id="needLabel">What do you need?</div>
+      <div class="choices" role="radiogroup" aria-labelledby="needLabel">
+        <label class="choice"><input type="radio" name="What they need" value="Repair"> Repair</label>
+        <label class="choice"><input type="radio" name="What they need" value="Leak"> Leak</label>
+        <label class="choice"><input type="radio" name="What they need" value="Inspection"> Inspection</label>
+        <label class="choice"><input type="radio" name="What they need" value="Maintenance"> Maintenance</label>
+        <label class="choice"><input type="radio" name="What they need" value="Replacement"> Replacement</label>
+        <label class="choice"><input type="radio" name="What they need" value="Other"> Other</label>
+      </div>
+
+      <label for="description">Short description</label>
+      <textarea id="description" name="Description" maxlength="2000" placeholder="What is going on with the roof?"></textarea>
+
+      <div class="group-label" id="contactLabel">Preferred contact method</div>
+      <div class="choices" role="radiogroup" aria-labelledby="contactLabel">
+        <label class="choice"><input type="radio" name="Preferred contact" value="Phone"> Phone</label>
+        <label class="choice"><input type="radio" name="Preferred contact" value="Text"> Text</label>
+        <label class="choice"><input type="radio" name="Preferred contact" value="Email"> Email</label>
+      </div>
+
+      <label for="bestTime">Best time to call <span class="req">(optional)</span></label>
+      <input type="text" id="bestTime" name="Best time to call" placeholder="Weekday mornings, after 4 pm">
+
+      <button type="submit" class="send" id="sendBtn">Send request</button>
+      <p class="fine">A short spam check appears next, then a confirmation. This email goes to William Barnes. The page itself does not keep a copy.</p>
+    </form>
+  </section>
+
+  <section class="card" id="thanksCard">
+    <div class="mark" aria-hidden="true">&#10003;</div>
+    <h2>Request received</h2>
+    <p>Thanks. William Barnes has your note and will follow up.</p>
+    <a class="again" href="index.html">Send another request</a>
+  </section>
+</main>
+<script>
+  var form = document.getElementById("quoteForm");
+  var sendBtn = document.getElementById("sendBtn");
+  if (form) {
+    form.addEventListener("submit", function () {
+      sendBtn.disabled = true;
+      sendBtn.textContent = "Sending\u2026";
+    });
+  }
+  window.addEventListener("pageshow", function () {
+    if (!sendBtn || document.documentElement.classList.contains("sent")) return;
+    sendBtn.disabled = false;
+    sendBtn.textContent = "Send request";
+  });
+</script>
+</body>
+</html>

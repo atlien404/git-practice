@@ -23,6 +23,8 @@ A single-file roof estimator for residential and light-commercial jobs using **A
 6. **Pricing (optional):** all prices start blank. Enter your own unit prices, labor, tear-off, disposal, steep-pitch extra and overhead/profit margin.
 7. **Print / Save as PDF:** prints a clean one-page estimate with the project details, roof summary, material list, total and price per square, plus signature lines. The price breakdown only appears if you tick "Show price breakdown on the printed estimate".
 
+Customers and prospects live in the [commercial roofing CRM](crm/index.html). The GAF TPO calculator can already file an estimate onto a customer. This shingle calculator is not hooked up yet. The repo README explains the estimate shape if you add that later.
+
 ## Product specs used
 
 | Item | Value used | Status | Source |

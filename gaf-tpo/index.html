@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
 <title>GAF EverGuard TPO Commercial Roof Estimator</title>
 <style>
   :root {
@@ -69,11 +70,22 @@
   }
   footer { max-width: 1100px; margin: 0 auto; padding: 10px 14px 30px; font-size: .8rem; color: var(--muted); }
   #printDoc { display: none; }
+  #crmModal { position: fixed; inset: 0; background: rgba(20, 28, 36, .45); z-index: 40;
+    align-items: flex-end; justify-content: center; padding: 12px; }
+  @media (min-width: 640px) { #crmModal { align-items: center; } }
+  #crmModal .panel { background: #fff; color: var(--ink); border-radius: 12px; max-width: 520px; width: 100%;
+    max-height: min(92vh, 760px); overflow: auto; padding: 16px; box-shadow: 0 8px 30px rgba(0,0,0,.2); }
+  #crmModal:not([hidden]) { display: flex; }
+  #crmModal[hidden] { display: none; }
+  #crmModal .sum { background: var(--accent2); border-radius: 8px; padding: 10px; margin: 0 0 12px; }
+  #crmModal .sum b { font-size: 1.05rem; }
+  #crmModal .grid { grid-template-columns: 1fr; }
+  @media (min-width: 480px) { #crmModal .grid { grid-template-columns: 1fr 1fr; } }
 
   @media print {
     @page { margin: 0.6in; }
     body { background: #fff; font-size: 11pt; }
-    header, main, footer, .sticky-bar { display: none !important; }
+    header, main, footer, .sticky-bar, #crmModal { display: none !important; }
     #printDoc { display: block; color: #000; }
     #printDoc h1 { font-size: 18pt; margin: 0 0 2px; }
     #printDoc .sub { color: #444; margin: 0 0 12px; }
@@ -94,6 +106,7 @@
 <body>
 <header>
   <a class="back" href="../">&larr; Atlas Pinnacle Pristine estimator</a>
+  <a class="back" href="../crm/index.html" style="margin-left:14px;">Customer CRM</a>
   <h1>GAF EverGuard TPO Commercial Roof Estimator</h1>
   <p>Low-slope single-ply takeoff &middot; membrane, insulation, fasteners, adhesives, flashings and pricing</p>
 </header>
@@ -369,9 +382,10 @@
       <h2>Actions</h2>
       <div class="row-actions" style="margin-top:0;">
         <button type="button" class="btn" id="printBtn">Print / Save as PDF</button>
+        <button type="button" class="btn" id="sendCrmBtn">Send to CRM</button>
         <button type="button" class="btn secondary" id="resetBtn">Reset all</button>
       </div>
-      <div class="hint" style="margin-top:6px;">Inputs are saved automatically in this browser. Quantities are planning takeoffs: verify against field measurements, the current GAF manuals, FM RoofNav listings, local code and the deck pull-out test.</div>
+      <div class="hint" style="margin-top:6px;">Send to CRM files this estimate on a customer. You pick someone already in the CRM or add a new one. Inputs are saved automatically in this browser. Quantities are planning takeoffs: verify against field measurements, the current GAF manuals, FM RoofNav listings, local code and the deck pull-out test.</div>
     </section>
   </div>
 </main>
@@ -381,6 +395,15 @@
 <footer>Built for estimating GAF EverGuard&reg; TPO single-ply roof systems. Product names are trademarks of their owners. Not affiliated with GAF. Specs are from GAF data sheets and manuals current when this tool was written; always confirm with the current GAF documents.</footer>
 
 <div id="printDoc"></div>
+
+<div id="crmModal" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="crmModalTitle">
+    <h2 id="crmModalTitle">Send to CRM</h2>
+    <div id="crmModalBody"></div>
+  </div>
+</div>
+
+<script src="../crm/crm-store.js"></script>
 <script>
 (function () {
   "use strict";
@@ -1071,6 +1094,158 @@
   });
 
   $("printBtn").addEventListener("click", function () { window.print(); });
+
+  // Hand-off only. calculate() is unchanged; this reads its result and files it on a customer.
+  function crmEstimatePayload(o) {
+    var s = state;
+    var attName = ATT_NAMES[s.attachment] || "";
+    var system = (o.prodName || "GAF EverGuard TPO") + ", " + (s.rollWidth || "") + " ft rolls, " + attName;
+    var insulation = "";
+    if (o.layersCount) {
+      var tl = [];
+      for (var i = 1; i <= o.layersCount; i++) tl.push(lenLabel(parseFloat(s["insT" + i])) + " in.");
+      insulation = "EnergyGuard polyiso, " + tl.join(" + ") + ", R-" + fmt(o.totalR, 1) + " LTTR";
+    }
+    if (o.cbOn) insulation += (insulation ? "; " : "") + (s.coverBoard === "hd" ? "EnergyGuard HD cover board" : "Gypsum cover board");
+    var warrantyLabel = { system: "EverGuard System Pledge NDL", diamond: "EverGuard Diamond Pledge NDL", other: "Other guarantee" }[s.warranty] || "";
+    return {
+      source: "gaf-everguard-tpo",
+      sourceLabel: "GAF EverGuard TPO",
+      estimateDate: s.estDate || "",
+      projectName: s.projectName || "",
+      customerName: s.customerName || "",
+      address: s.address || "",
+      preparedBy: s.preparedBy || "",
+      membraneColor: s.membraneColor || "",
+      total: o.total || 0,
+      roofSquares: o.roofSq || 0,
+      roofSqFt: o.roofSF || 0,
+      pricePerSquare: o.pricePerSquare || 0,
+      system: system,
+      product: o.prodName || "",
+      attachment: attName,
+      warrantyLabel: warrantyLabel,
+      insulation: insulation,
+      materials: o.materials || 0,
+      matTax: o.matTax || 0,
+      laborTotal: o.laborTotal || 0,
+      warrantyFee: o.warrantyFee || 0,
+      cost: o.cost || 0,
+      marginPct: num(s.margin),
+      markup: o.markup || 0,
+      lines: (o.items || []).map(function (it) {
+        return { section: it.section, name: it.name, qty: it.qty, unit: it.unit, ext: it.ext || 0 };
+      })
+    };
+  }
+
+  function encodeCrmHandoff(estimate) {
+    if (window.RoofCrmStore) return window.RoofCrmStore.encodeHandoff(estimate);
+    var b64 = btoa(unescape(encodeURIComponent(JSON.stringify(estimate))));
+    return b64.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+  }
+
+  function crmDisplayName(c) { return c.company || c.contactName || "Untitled customer"; }
+
+  function closeCrmModal() { $("crmModal").hidden = true; $("crmModalBody").innerHTML = ""; }
+
+  function openCrmModal(estimate) {
+    var Store = window.RoofCrmStore;
+    var db = Store.ensure();
+    var customers = db.customers.slice().sort(function (a, b) {
+      return crmDisplayName(a).localeCompare(crmDisplayName(b));
+    });
+    var match = "";
+    var want = String(estimate.customerName || "").replace(/^\s+|\s+$/g, "").toLowerCase();
+    if (want) {
+      customers.forEach(function (c) {
+        if (match) return;
+        if (String(c.company || "").replace(/^\s+|\s+$/g, "").toLowerCase() === want) match = c.id;
+        else if (String(c.contactName || "").replace(/^\s+|\s+$/g, "").toLowerCase() === want) match = c.id;
+      });
+    }
+    var options = customers.map(function (c) {
+      var extra = c.company && c.contactName ? " — " + c.contactName : "";
+      return '<option value="' + esc(c.id) + '">' + esc(crmDisplayName(c) + extra) + "</option>";
+    }).join("");
+    var zero = !(estimate.roofSquares > 0);
+    $("crmModalTitle").textContent = "Send to CRM";
+    $("crmModalBody").innerHTML =
+      '<div class="sum"><b>' + money(estimate.total) + "</b> · " + fmt(estimate.roofSquares, 2) + " squares<br>" +
+      esc(estimate.system) +
+      (estimate.projectName ? "<br>" + esc(estimate.projectName) : "") + "</div>" +
+      (zero ? '<div class="note">Roof area is still 0. You can send it now, or go back and enter the takeoff first.</div>' : "") +
+      (customers.length ? '<label class="check"><input type="radio" name="crmWho" value="existing"' + (match ? " checked" : "") + '> Save to an existing customer</label><div class="field" id="crmPickWrap"><select id="crmPick">' + options + "</select></div>" : "") +
+      '<label class="check"><input type="radio" name="crmWho" value="new"' + (match ? "" : " checked") + "> Create a new customer</label>" +
+      '<div id="crmNewWrap"><div class="grid">' +
+      '<div class="field"><label for="crmCompany">Company</label><input type="text" id="crmCompany" value="' + esc(estimate.customerName || "") + '"></div>' +
+      '<div class="field"><label for="crmContact">Contact name</label><input type="text" id="crmContact"></div>' +
+      '<div class="field"><label for="crmPhone">Phone</label><input type="tel" id="crmPhone"></div>' +
+      '<div class="field"><label for="crmEmail">Email</label><input type="email" id="crmEmail"></div>' +
+      '</div><div class="field" style="margin-top:10px;"><label for="crmAddress">Property / job address</label><input type="text" id="crmAddress" value="' + esc(estimate.address || "") + '"></div></div>' +
+      '<div class="row-actions"><button type="button" class="btn" id="crmSave">Save to customer</button><button type="button" class="btn secondary" id="crmCancel">Cancel</button></div>' +
+      '<p class="hint">This marks Estimate delivered as Yes and, unless the job is Lost, moves New, Contacted, or Meeting Set to Proposal Sent.</p>';
+    if (match) $("crmPick").value = match;
+    function syncWho() {
+      var whoEl = document.querySelector('#crmModal input[name="crmWho"]:checked');
+      var mode = whoEl ? whoEl.value : "new";
+      if ($("crmPickWrap")) $("crmPickWrap").hidden = mode !== "existing";
+      $("crmNewWrap").hidden = mode !== "new";
+    }
+    document.querySelectorAll('#crmModal input[name="crmWho"]').forEach(function (r) {
+      r.addEventListener("change", syncWho);
+    });
+    syncWho();
+    $("crmCancel").addEventListener("click", closeCrmModal);
+    $("crmSave").addEventListener("click", function () {
+      var whoEl = document.querySelector('#crmModal input[name="crmWho"]:checked');
+      var mode = whoEl ? whoEl.value : "new";
+      var customer;
+      if (mode === "existing") {
+        var id = $("crmPick").value;
+        customer = null;
+        for (var i = 0; i < db.customers.length; i++) if (db.customers[i].id === id) customer = db.customers[i];
+        if (!customer) return;
+      } else {
+        var company = $("crmCompany").value.replace(/^\s+|\s+$/g, "");
+        if (!company) { $("crmCompany").focus(); return; }
+        customer = Store.blankCustomer({
+          company: company,
+          contactName: $("crmContact").value,
+          phone: $("crmPhone").value,
+          email: $("crmEmail").value,
+          address: $("crmAddress").value
+        });
+        db.customers.unshift(customer);
+        Store.save(db);
+      }
+      Store.attachEstimate(db, customer.id, estimate);
+      $("crmModalTitle").textContent = "Saved to the CRM";
+      $("crmModalBody").innerHTML = "<p>Saved to <b>" + esc(customer.company || customer.contactName || "the customer") + "</b>. The total, roof size, and system are on that customer's record.</p>" +
+        '<div class="row-actions"><button type="button" class="btn" id="crmOpen">View customer</button><button type="button" class="btn secondary" id="crmStay">Keep estimating</button></div>';
+      $("crmStay").addEventListener("click", closeCrmModal);
+      $("crmOpen").addEventListener("click", function () {
+        location.href = "../crm/index.html#/c/" + encodeURIComponent(customer.id);
+      });
+    });
+    $("crmModal").hidden = false;
+    var focusEl = $("crmModalBody").querySelector("input, select, button");
+    if (focusEl) focusEl.focus();
+  }
+
+  $("sendCrmBtn").addEventListener("click", function () {
+    var estimate = crmEstimatePayload(calculate(state));
+    var shared = (location.protocol === "http:" || location.protocol === "https:") && window.RoofCrmStore;
+    if (!shared) {
+      location.href = "../crm/index.html#handoff=" + encodeCrmHandoff(estimate);
+      return;
+    }
+    openCrmModal(estimate);
+  });
+  $("crmModal").addEventListener("click", function (e) { if (e.target === $("crmModal")) closeCrmModal(); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && !$("crmModal").hidden) closeCrmModal();
+  });
   $("resetBtn").addEventListener("click", function () {
     if (!confirm("Clear all inputs and restore defaults?")) return;
     try { localStorage.removeItem(STORE_KEY); } catch (e) {}
