@@ -94,6 +94,7 @@
   <nav>
     <a href="../gaf-tpo/index.html">GAF TPO estimator</a>
     <a href="../index.html">Atlas shingle estimator</a>
+    <a href="../quote/index.html">Quote form</a>
   </nav>
 </header>
 
@@ -109,6 +110,7 @@
       <button type="button" class="btn secondary" id="exportJsonBtn">Export JSON</button>
       <button type="button" class="btn secondary" id="exportCsvBtn">Export CSV</button>
       <button type="button" class="btn secondary" id="importBtn">Import</button>
+      <button type="button" class="btn secondary" id="quoteImportBtn">Import quote request</button>
       <input type="file" id="importFile" accept=".json,.csv,application/json,text/csv,text/plain" hidden>
     </div>
     <div class="toolbar filters">
@@ -260,6 +262,7 @@
             <option>Architect / specifier</option>
             <option>Drive-by</option>
             <option>Phone inquiry</option>
+            <option>Quote form</option>
             <option>Other</option>
           </select>
         </div>
@@ -685,6 +688,7 @@
     download("roofing-crm-" + stamp() + ".csv", S.exportCsv(db), "text/csv");
   });
   $("importBtn").addEventListener("click", function () { $("importFile").click(); });
+  $("quoteImportBtn").addEventListener("click", openQuoteImport);
   $("importFile").addEventListener("change", function () {
     var file = $("importFile").files && $("importFile").files[0];
     $("importFile").value = "";
@@ -729,6 +733,162 @@
     closeDialog();
     if (location.hash && location.hash !== "#/" && location.hash !== "#") location.hash = "#/";
     else draw();
+  }
+
+  var QUOTE_LABELS = {
+    "name": "name", "your name": "name", "company": "company",
+    "phone": "phone", "phone number": "phone",
+    "email": "email", "email address": "email",
+    "property address": "address", "address": "address",
+    "property type": "propertyType",
+    "what they need": "need", "need": "need",
+    "description": "description", "message": "description",
+    "preferred contact": "contactMethod", "preferred contact method": "contactMethod",
+    "best time to call": "bestTime", "best time": "bestTime"
+  };
+
+  function quoteLabel(s) {
+    var key = String(s || "").replace(/^\s+|\s+$/g, "").toLowerCase().replace(/[_]+/g, " ").replace(/\s+/g, " ");
+    return QUOTE_LABELS[key] || "";
+  }
+
+  function quoteFromJson(obj) {
+    var data = {};
+    Object.keys(obj || {}).forEach(function (k) {
+      var field = quoteLabel(k);
+      if (field) data[field] = String(obj[k] == null ? "" : obj[k]).replace(/^\s+|\s+$/g, "");
+    });
+    return data;
+  }
+
+  function quoteFromLines(text) {
+    var lines = String(text || "").split(/\r?\n/);
+    var data = {};
+    var i = 0;
+    function isBoundary(line) {
+      var tab = line.split("\t");
+      if (tab.length >= 2 && quoteLabel(tab[0])) return true;
+      var m = /^([^:]{1,40}):\s*(.*)$/.exec(line);
+      if (m && quoteLabel(m[1])) return true;
+      return !!quoteLabel(line);
+    }
+    while (i < lines.length) {
+      var line = lines[i].replace(/\s+$/g, "");
+      var trimmed = line.replace(/^\s+/, "");
+      if (!trimmed) { i++; continue; }
+      var tab = trimmed.split("\t");
+      var colon = /^([^:]{1,40}):\s*(.*)$/.exec(trimmed);
+      var field = "";
+      var val = "";
+      if (tab.length >= 2 && quoteLabel(tab[0])) {
+        field = quoteLabel(tab[0]);
+        val = tab.slice(1).join("\t").replace(/^\s+|\s+$/g, "");
+        i++;
+      } else if (colon && quoteLabel(colon[1])) {
+        field = quoteLabel(colon[1]);
+        val = colon[2].replace(/^\s+|\s+$/g, "");
+        i++;
+        while (i < lines.length && lines[i].replace(/^\s+|\s+$/g, "") && !isBoundary(lines[i].replace(/^\s+/, ""))) {
+          val += (val ? "\n" : "") + lines[i].replace(/^\s+|\s+$/g, "");
+          i++;
+        }
+      } else if (quoteLabel(trimmed)) {
+        field = quoteLabel(trimmed);
+        i++;
+        var parts = [];
+        while (i < lines.length && lines[i].replace(/^\s+|\s+$/g, "") && !isBoundary(lines[i].replace(/^\s+/, ""))) {
+          parts.push(lines[i].replace(/^\s+|\s+$/g, ""));
+          i++;
+        }
+        val = parts.join("\n");
+      } else {
+        i++;
+        continue;
+      }
+      if (field) data[field] = val;
+    }
+    return data;
+  }
+
+  function parseQuoteRequest(text) {
+    text = String(text || "").replace(/^\uFEFF/, "").replace(/^\s+|\s+$/g, "");
+    if (!text) throw new Error("Paste the quote email, or paste JSON with the same fields.");
+    var data;
+    if (text.charAt(0) === "{") {
+      var obj;
+      try { obj = JSON.parse(text); }
+      catch (e) { throw new Error("That JSON could not be read."); }
+      if (!obj || typeof obj !== "object" || Array.isArray(obj)) throw new Error("Paste one quote, not a list.");
+      data = quoteFromJson(obj);
+    } else data = quoteFromLines(text);
+    data.name = data.name || "";
+    data.phone = data.phone || "";
+    data.email = data.email || "";
+    var missing = [];
+    if (!data.name) missing.push("name");
+    if (!data.phone) missing.push("phone");
+    if (!data.email) missing.push("email");
+    if (missing.length) throw new Error("Still need " + missing.join(", ") + ".");
+    if (data.email.indexOf("@") < 0) throw new Error("The email does not look valid.");
+    return data;
+  }
+
+  function saveQuoteProspect(data) {
+    var lines = ["Quote request"];
+    if (data.propertyType) lines.push("Property type: " + data.propertyType);
+    if (data.need) lines.push("What they need: " + data.need);
+    if (data.contactMethod) lines.push("Preferred contact: " + data.contactMethod);
+    if (data.bestTime) lines.push("Best time to call: " + data.bestTime);
+    if (data.description) lines.push("", data.description);
+    var c = S.blankCustomer({
+      company: data.company || "",
+      contactName: data.name,
+      phone: data.phone,
+      email: data.email,
+      address: data.address || "",
+      leadSource: "Quote form",
+      prospectStatus: "New",
+      qualified: "No",
+      converted: "No",
+      estimateDelivered: "No",
+      notes: [{ text: lines.join("\n"), createdAt: new Date().toISOString() }]
+    });
+    db.customers.unshift(c);
+    S.save(db);
+    closeDialog();
+    location.hash = "#/c/" + encodeURIComponent(c.id);
+  }
+
+  function openQuoteImport() {
+    openDialog("Import quote request",
+      "<p>Paste the emailed fields, or JSON with the same names. This creates a new prospect.</p>" +
+      '<div class="field"><label for="quotePaste">Quote email or JSON</label><textarea id="quotePaste" placeholder="Name: Riley Example&#10;Phone: (555) 010-0199&#10;Email: riley.example@example.com"></textarea></div>' +
+      '<p class="hint" id="quoteError" style="color:#8a2b2b;"></p>' +
+      '<div class="row-actions"><button type="button" class="btn" id="quoteCreate">Create prospect</button>' +
+      '<button type="button" class="btn secondary" id="quoteCancel">Cancel</button></div>',
+      function () {
+        $("quoteCancel").addEventListener("click", closeDialog);
+        $("quoteCreate").addEventListener("click", function () {
+          var data;
+          try { data = parseQuoteRequest($("quotePaste").value); }
+          catch (err) {
+            $("quoteError").textContent = err.message || "That could not be read.";
+            return;
+          }
+          var email = data.email.toLowerCase();
+          var dup = null;
+          db.customers.forEach(function (c) {
+            if (!dup && c.email && c.email.toLowerCase() === email) dup = c;
+          });
+          if (dup) {
+            ask("This email is already on " + displayName(dup), "Create another prospect anyway?", "Create another", function () {
+              saveQuoteProspect(data);
+            });
+            return;
+          }
+          saveQuoteProspect(data);
+        });
+      });
   }
 
   function ask(title, message, confirmLabel, onYes, infoOnly) {

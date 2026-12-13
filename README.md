@@ -5,6 +5,7 @@ Static pages for pricing a roof and keeping the customers those estimates belong
 | Page | What it is |
 |---|---|
 | [Commercial roofing CRM](crm/index.html) | Customers and prospects for William Barnes |
+| [Request a roofing quote](quote/index.html) | Public form for a phone QR code |
 | [GAF EverGuard TPO estimator](gaf-tpo/index.html) | Low-slope commercial TPO takeoff and price |
 | [Atlas Pinnacle Pristine estimator](index.html) | Architectural shingle estimator |
 
@@ -55,6 +56,21 @@ The calculator's quantities and prices are unchanged. Send to CRM only reads the
 - **Export JSON** is the full backup, including notes and estimates. Use this to move the list or to keep a copy.
 - **Export CSV** opens in Excel or another spreadsheet. Notes and estimates travel in their own columns, so importing that file brings them back.
 - **Import** asks whether to replace the list (a restore) or add the file's customers to the ones you already have.
+- **Import quote request** turns one emailed quote form into a new prospect. Paste the message, or paste JSON with the same field names. The record starts as New.
+
+## Request a quote
+
+[quote/index.html](quote/index.html) is the public page for a QR code. It asks for a name, an optional company, phone, email, the property, and what they need. After a successful send, the page shows a thank-you message.
+
+There is no server. The form posts to [FormSubmit](https://formsubmit.co), which emails the request. The inbox address is in one comment at the top of the form in `quote/index.html`.
+
+The live address is [https://atlien404.github.io/git-practice/quote/](https://atlien404.github.io/git-practice/quote/). Links on the page are relative, so they keep working in that folder.
+
+The QR code for that address is [quote/qr-code.png](quote/qr-code.png). It uses high error correction. [quote/qr.html](quote/qr.html) is a print sheet with the code large and the caption "Scan to request a roofing quote."
+
+FormSubmit sends a one-time activation email to that inbox the first time someone submits the form. The request is not delivered until that activation email is opened and confirmed. Later requests go through on their own. The form uses FormSubmit's captcha and a hidden honeypot field so junk submissions are less likely to arrive.
+
+To preview the thank-you message without sending, open [quote/index.html?sent=1](quote/index.html?sent=1).
 
 ## Hooking up the Atlas estimator later
 
