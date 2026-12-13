@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Commercial Roofing CRM</title>
+<style>
+  :root {
+    --bg: #f4f5f7; --card: #ffffff; --ink: #1f2933; --muted: #5f6b76;
+    --line: #d9dee3; --accent: #2f4a5c; --accent2: #e8eef2; --warn: #8a5a00; --warnbg: #fff6e0;
+    --radius: 10px; --good: #146c36; --goodbg: #e5f4ea; --bad: #8a2b2b; --badbg: #fdecec;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  header { background: var(--accent); color: #fff; padding: 18px 16px 16px; }
+  header h1 { margin: 0; font-size: 1.35rem; font-weight: 700; }
+  header p { margin: 4px 0 0; opacity: .9; font-size: .92rem; }
+  header nav { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px 14px; }
+  header nav a { color: #fff; font-size: .88rem; }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 12px 12px 48px; }
+  section.card, .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; margin-bottom: 12px; }
+  h2 { font-size: 1.05rem; margin: 0 0 10px; color: var(--accent); border-bottom: 2px solid var(--accent2); padding-bottom: 6px; }
+  h3 { font-size: 1rem; margin: 0 0 8px; }
+  label { display: block; font-size: .85rem; color: var(--muted); margin-bottom: 3px; }
+  input[type=text], input[type=tel], input[type=email], input[type=date], input[type=number], input[type=search], select, textarea {
+    width: 100%; font-size: 16px; padding: 9px 10px; border: 1px solid #c3cbd2; border-radius: 7px; background: #fff; color: var(--ink); font-family: inherit; }
+  textarea { min-height: 76px; resize: vertical; }
+  input:focus, select:focus, textarea:focus { outline: 2px solid #7fa3b8; border-color: #7fa3b8; }
+  .grid { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; }
+  .grid3 { display: grid; gap: 10px; grid-template-columns: 1fr 1fr 1fr; }
+  @media (max-width: 640px) {
+    .grid, .grid3 { grid-template-columns: 1fr; }
+  }
+  .field { min-width: 0; }
+  .hint { font-size: .78rem; color: var(--muted); margin-top: 3px; }
+  button.btn, a.btn { display: inline-block; border: 1px solid var(--accent); background: var(--accent); color: #fff; padding: 10px 14px; border-radius: 7px; font-size: .95rem; cursor: pointer; text-decoration: none; font-family: inherit; text-align: center; }
+  button.btn.secondary, a.btn.secondary { background: #fff; color: var(--accent); }
+  button.btn.small { padding: 6px 10px; font-size: .85rem; }
+  button.btn.danger { background: #fff; color: var(--bad); border-color: #e0b4b4; }
+  button.btn:disabled { opacity: .55; cursor: default; }
+  .row-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .toolbar { display: grid; gap: 10px; margin-bottom: 12px; }
+  @media (min-width: 720px) {
+    .toolbar.filters { grid-template-columns: 1.4fr .8fr .8fr; }
+  }
+  a.record { display: block; text-decoration: none; color: inherit; }
+  a.record:hover, a.record:focus { border-color: #7fa3b8; outline: none; }
+  .record h3 { font-size: 1.05rem; margin: 0 0 2px; color: var(--ink); }
+  .record .sub { color: var(--muted); font-size: .9rem; }
+  .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .pill { display: inline-block; font-size: .75rem; font-weight: 650; padding: 3px 8px; border-radius: 999px; background: var(--accent2); color: var(--accent); }
+  .pill.yes { background: var(--goodbg); color: var(--good); }
+  .pill.no { background: #eef1f4; color: var(--muted); }
+  .pill.lost { background: var(--badbg); color: var(--bad); }
+  .pill.warn { background: var(--warnbg); color: var(--warn); }
+  .topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .topbar button.linkish { border: 0; background: none; color: var(--accent); font-size: 1rem; cursor: pointer; padding: 6px 0; font-family: inherit; }
+  #saveState { font-size: .82rem; color: var(--muted); }
+  #saveState.on { color: var(--good); }
+  .note { background: var(--warnbg); color: var(--warn); border-radius: 7px; padding: 8px 10px; font-size: .88rem; margin-bottom: 12px; }
+  .note button { margin-left: 8px; }
+  .empty { color: var(--muted); font-size: .95rem; padding: 8px 0; }
+  .note-item, .est { border: 1px solid var(--line); border-radius: 8px; padding: 10px; margin-bottom: 8px; }
+  .note-item .when, .est .when { font-size: .78rem; color: var(--muted); }
+  .est .nums { display: flex; flex-wrap: wrap; gap: 14px; margin: 6px 0; }
+  .est .nums b { font-size: 1.15rem; display: block; }
+  .est .nums span { font-size: .75rem; color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; font-size: .9rem; margin-top: 8px; }
+  th, td { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: .78rem; color: var(--muted); font-weight: 600; }
+  td.num, th.num { text-align: right; white-space: nowrap; }
+  tr.sec td { font-weight: 700; color: var(--accent); background: var(--accent2); }
+  .kv { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 4px 0; border-bottom: 1px dashed var(--line); font-size: .92rem; }
+  .kv span { flex: 1 1 40%; min-width: 0; }
+  .kv b { flex: 1 1 50%; min-width: 0; text-align: right; }
+  .check { display: flex; align-items: center; gap: 8px; font-size: .95rem; padding: 6px 0; color: var(--ink); }
+  .check input { width: 20px; height: 20px; }
+  #dialog { position: fixed; inset: 0; background: rgba(20, 28, 36, .45); z-index: 30; display: flex; align-items: flex-end; justify-content: center; padding: 12px; }
+  @media (min-width: 640px) { #dialog { align-items: center; } }
+  #dialog .panel { background: #fff; color: var(--ink); border-radius: 12px; max-width: 520px; width: 100%; max-height: min(92vh, 760px); overflow: auto; padding: 16px; box-shadow: 0 8px 30px rgba(0,0,0,.2); }
+  #dialog[hidden] { display: none; }
+  .sum { background: var(--accent2); border-radius: 8px; padding: 10px; margin: 8px 0 12px; }
+  .sum b { font-size: 1.05rem; }
+  footer { max-width: 880px; margin: 0 auto; padding: 0 14px 28px; font-size: .8rem; color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Commercial Roofing CRM</h1>
+  <p>William Barnes &middot; customers, prospects, notes, and estimates</p>
+  <nav>
+    <a href="../gaf-tpo/index.html">GAF TPO estimator</a>
+    <a href="../index.html">Atlas shingle estimator</a>
+  </nav>
+</header>
+
+<div class="wrap">
+  <div id="sampleBanner" class="note" hidden>
+    Lakeside Storage, Harborview Retail, and Northwind Manufacturing are fake examples so you can click around. Delete them when you add real customers.
+    <button type="button" class="btn secondary small" id="dismissSamples">Dismiss</button>
+  </div>
+
+  <div id="listView">
+    <div class="row-actions" style="margin-bottom:12px;">
+      <button type="button" class="btn" id="addBtn">Add customer</button>
+      <button type="button" class="btn secondary" id="exportJsonBtn">Export JSON</button>
+      <button type="button" class="btn secondary" id="exportCsvBtn">Export CSV</button>
+      <button type="button" class="btn secondary" id="importBtn">Import</button>
+      <input type="file" id="importFile" accept=".json,.csv,application/json,text/csv,text/plain" hidden>
+    </div>
+    <div class="toolbar filters">
+      <div class="field">
+        <label for="search">Search</label>
+        <input type="search" id="search" placeholder="Company, contact, phone, city" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="statusFilter">Prospect status</label>
+        <select id="statusFilter">
+          <option value="">All stages</option>
+          <option>New</option>
+          <option>Contacted</option>
+          <option>Meeting Set</option>
+          <option>Proposal Sent</option>
+          <option>Lost</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="kindFilter">Show</label>
+        <select id="kindFilter">
+          <option value="">All</option>
+          <option value="prospect">Prospects</option>
+          <option value="customer">Customers</option>
+        </select>
+      </div>
+    </div>
+    <p class="hint" id="listCount"></p>
+    <div id="listCards"></div>
+  </div>
+
+  <div id="detailView" hidden>
+    <div class="topbar">
+      <button type="button" class="linkish" id="backBtn">&larr; All customers</button>
+      <span id="saveState">Changes save on this computer.</span>
+    </div>
+
+    <section class="card">
+      <h2>Pipeline</h2>
+      <div class="grid">
+        <div class="field">
+          <label for="company">Company</label>
+          <input type="text" id="company" data-field="company" placeholder="Company or property owner" autocomplete="organization">
+        </div>
+        <div class="field">
+          <label for="prospectStatus">Prospect status</label>
+          <select id="prospectStatus" data-field="prospectStatus">
+            <option>New</option>
+            <option>Contacted</option>
+            <option>Meeting Set</option>
+            <option>Proposal Sent</option>
+            <option>Lost</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="qualified">Qualified</label>
+          <select id="qualified" data-field="qualified"><option>No</option><option>Yes</option></select>
+        </div>
+        <div class="field">
+          <label for="converted">Converted to customer</label>
+          <select id="converted" data-field="converted"><option>No</option><option>Yes</option></select>
+        </div>
+        <div class="field">
+          <label for="estimateDelivered">Estimate delivered</label>
+          <select id="estimateDelivered" data-field="estimateDelivered"><option>No</option><option>Yes</option></select>
+        </div>
+        <div class="field" id="deliveredDateWrap" hidden>
+          <label for="estimateDeliveredDate">Date delivered</label>
+          <input type="date" id="estimateDeliveredDate" data-field="estimateDeliveredDate">
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Estimates</h2>
+      <p class="hint" style="margin-top:0;">Estimates you send from the GAF TPO calculator show up here with the price, roof size, and system.</p>
+      <div id="estList"></div>
+    </section>
+
+    <section class="card">
+      <h2>Contact</h2>
+      <div class="grid">
+        <div class="field">
+          <label for="contactName">Contact name</label>
+          <input type="text" id="contactName" data-field="contactName" autocomplete="name">
+        </div>
+        <div class="field">
+          <label for="title">Title</label>
+          <input type="text" id="title" data-field="title" placeholder="Facilities manager, owner…" autocomplete="organization-title">
+        </div>
+        <div class="field">
+          <label for="phone">Phone</label>
+          <input type="tel" id="phone" data-field="phone" autocomplete="tel">
+          <a id="callLink" class="hint" hidden>Call</a>
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input type="email" id="email" data-field="email" autocomplete="email">
+          <a id="mailLink" class="hint" hidden>Email</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Property</h2>
+      <div class="grid">
+        <div class="field" style="grid-column: 1 / -1;">
+          <label for="address">Property / job address</label>
+          <input type="text" id="address" data-field="address" autocomplete="street-address">
+        </div>
+        <div class="field">
+          <label for="city">City</label>
+          <input type="text" id="city" data-field="city" autocomplete="address-level2">
+        </div>
+        <div class="field">
+          <label for="state">State</label>
+          <input type="text" id="state" data-field="state" maxlength="2" autocapitalize="characters" autocomplete="address-level1">
+        </div>
+        <div class="field">
+          <label for="zip">ZIP</label>
+          <input type="text" id="zip" data-field="zip" inputmode="numeric" autocomplete="postal-code">
+        </div>
+        <div class="field">
+          <label for="buildingType">Building type</label>
+          <select id="buildingType" data-field="buildingType">
+            <option value="">Select…</option>
+            <option>Warehouse</option>
+            <option>Retail</option>
+            <option>Office</option>
+            <option>Manufacturing</option>
+            <option>School</option>
+            <option>Church / nonprofit</option>
+            <option>Multifamily</option>
+            <option>Mixed use</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="roofSquares">Approx. roof size (squares)</label>
+          <input type="number" id="roofSquares" data-field="roofSquares" min="0" step="0.01" inputmode="decimal" placeholder="1 square = 100 sq ft">
+        </div>
+        <div class="field">
+          <label for="leadSource">Lead source</label>
+          <select id="leadSource" data-field="leadSource">
+            <option value="">Select…</option>
+            <option>Referral</option>
+            <option>Repeat customer</option>
+            <option>Property manager</option>
+            <option>Architect / specifier</option>
+            <option>Drive-by</option>
+            <option>Phone inquiry</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="nextFollowUp">Next follow-up</label>
+          <input type="date" id="nextFollowUp" data-field="nextFollowUp">
+        </div>
+      </div>
+      <p class="hint">The roof size here is your note. Each estimate keeps the size from the calculator.</p>
+    </section>
+
+    <section class="card">
+      <h2>Notes</h2>
+      <div id="notesList"></div>
+      <div class="field">
+        <label for="noteText">New note</label>
+        <textarea id="noteText" placeholder="What happened, what they asked for, what to do next"></textarea>
+      </div>
+      <div class="row-actions" style="margin-top:8px;">
+        <button type="button" class="btn" id="addNoteBtn">Add note</button>
+      </div>
+    </section>
+
+    <div class="row-actions">
+      <button type="button" class="btn danger" id="deleteBtn">Delete this customer</button>
+    </div>
+  </div>
+</div>
+
+<footer>Records stay in this browser until you export them. Use Export JSON to keep a backup or move the list to another computer. Export CSV opens in a spreadsheet.</footer>
+
+<div id="dialog" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
+    <h2 id="dialogTitle"></h2>
+    <div id="dialogBody"></div>
+  </div>
+</div>
+
+<script src="crm-store.js"></script>
+<script>
+(function () {
+  "use strict";
+  var S = window.RoofCrmStore;
+  if (!S) {
+    document.body.innerHTML = "<p style='padding:24px'>The CRM could not load its save file (crm-store.js).</p>";
+    return;
+  }
+
+  var db = S.ensure();
+  var pending = null;
+  var openId = null;
+
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function money(n) {
+    return (Number(n) || 0).toLocaleString("en-US", { style: "currency", currency: "USD" });
+  }
+  function squares(n) {
+    return (Number(n) || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  function qty(n) {
+    var x = Number(n) || 0;
+    if (Math.abs(x - Math.round(x)) < 1e-6) return Math.round(x).toLocaleString("en-US");
+    return x.toLocaleString("en-US", { maximumFractionDigits: 2 });
+  }
+  function prettyDate(iso) {
+    if (!iso) return "";
+    var d = iso.length <= 10 ? new Date(iso + "T00:00:00") : new Date(iso);
+    if (isNaN(d.getTime())) return iso;
+    return d.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+  }
+  function prettyWhen(iso) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return iso || "";
+    return d.toLocaleString("en-US", { year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  }
+  function todayStr() {
+    var d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+  function find(id) { return S.find(db, id); }
+  function route() {
+    var h = location.hash || "";
+    var m = /^#\/c\/(.+)$/.exec(h);
+    if (m) return { name: "detail", id: decodeURIComponent(m[1]) };
+    return { name: "list" };
+  }
+
+  function statusClass(status) {
+    if (status === "Lost") return "pill lost";
+    if (status === "Proposal Sent") return "pill yes";
+    if (status === "Meeting Set") return "pill";
+    return "pill no";
+  }
+
+  function displayName(c) { return c.company || c.contactName || "Untitled customer"; }
+
+  function showSaved() {
+    $("saveState").textContent = "Saved";
+    $("saveState").className = "on";
+  }
+
+  function banner() {
+    var hasSample = db.customers.some(function (c) { return String(c.id).indexOf("sample-") === 0; });
+    $("sampleBanner").hidden = !(hasSample && !db.hideSampleBanner);
+  }
+
+  function renderList() {
+    var q = ($("search").value || "").replace(/^\s+|\s+$/g, "").toLowerCase();
+    var status = $("statusFilter").value;
+    var kind = $("kindFilter").value;
+    var rows = db.customers.filter(function (c) {
+      if (status && c.prospectStatus !== status) return false;
+      if (kind === "customer" && c.converted !== "Yes") return false;
+      if (kind === "prospect" && c.converted === "Yes") return false;
+      if (!q) return true;
+      var blob = [c.company, c.contactName, c.title, c.phone, c.email, c.address, c.city, c.state, c.zip].join(" ").toLowerCase();
+      return blob.indexOf(q) >= 0;
+    }).sort(function (a, b) { return (b.updatedAt || "").localeCompare(a.updatedAt || ""); });
+
+    $("listCount").textContent = rows.length === 1 ? "1 record" : rows.length + " records";
+    if (!rows.length) {
+      $("listCards").innerHTML = '<div class="card empty">' + (db.customers.length
+        ? "No records match that search."
+        : "No customers yet. Add one here, or send an estimate from the GAF TPO calculator.") + "</div>";
+      return;
+    }
+    $("listCards").innerHTML = rows.map(function (c) {
+      var who = [c.contactName, c.title].filter(Boolean).join(" · ");
+      var place = [c.city, c.state].filter(Boolean).join(", ");
+      var follow = "";
+      if (c.nextFollowUp) {
+        var late = c.nextFollowUp < todayStr();
+        follow = '<span class="pill ' + (late ? "warn" : "no") + '">' + (late ? "Follow up was " : "Follow up ") + esc(prettyDate(c.nextFollowUp)) + "</span>";
+      }
+      var delivered = c.estimateDelivered === "Yes"
+        ? '<span class="pill yes">Estimate ' + esc(prettyDate(c.estimateDeliveredDate) || "delivered") + "</span>"
+        : '<span class="pill no">No estimate yet</span>';
+      return '<a class="card record" href="#/c/' + encodeURIComponent(c.id) + '">' +
+        "<h3>" + esc(displayName(c)) + "</h3>" +
+        (who ? '<div class="sub">' + esc(who) + "</div>" : "") +
+        (c.phone || place ? '<div class="sub">' + esc([c.phone, place].filter(Boolean).join(" · ")) + "</div>" : "") +
+        '<div class="pills"><span class="' + statusClass(c.prospectStatus) + '">' + esc(c.prospectStatus) + "</span>" +
+        '<span class="pill ' + (c.qualified === "Yes" ? "yes" : "no") + '">Qualified: ' + esc(c.qualified) + "</span>" +
+        '<span class="pill ' + (c.converted === "Yes" ? "yes" : "no") + '">' + (c.converted === "Yes" ? "Customer" : "Prospect") + "</span>" +
+        delivered + follow + "</div></a>";
+    }).join("");
+  }
+
+  function syncDeliveredUi() {
+    var on = $("estimateDelivered").value === "Yes";
+    $("deliveredDateWrap").hidden = !on;
+  }
+
+  function contactLinks(c) {
+    var call = $("callLink");
+    var mail = $("mailLink");
+    if (c.phone) { call.hidden = false; call.href = "tel:" + c.phone.replace(/[^\d+]/g, ""); }
+    else call.hidden = true;
+    if (c.email) { mail.hidden = false; mail.href = "mailto:" + c.email; }
+    else mail.hidden = true;
+  }
+
+  function fillFields(c) {
+    document.querySelectorAll("#detailView [data-field]").forEach(function (el) {
+      el.value = c[el.getAttribute("data-field")] == null ? "" : c[el.getAttribute("data-field")];
+    });
+    syncDeliveredUi();
+    contactLinks(c);
+    $("saveState").textContent = c.updatedAt && c.updatedAt !== c.createdAt ? "Saved" : "Changes save on this computer.";
+    $("saveState").className = c.updatedAt && c.updatedAt !== c.createdAt ? "on" : "";
+  }
+
+  function renderNotes(c) {
+    if (!c.notes.length) {
+      $("notesList").innerHTML = '<p class="empty">No notes yet.</p>';
+      return;
+    }
+    $("notesList").innerHTML = c.notes.map(function (n) {
+      return '<div class="note-item"><div class="when">' + esc(prettyWhen(n.createdAt)) + "</div><div>" +
+        esc(n.text).replace(/\n/g, "<br>") + '</div><div class="row-actions" style="margin-top:8px;">' +
+        '<button type="button" class="btn secondary small" data-del-note="' + esc(n.id) + '">Delete note</button></div></div>';
+    }).join("");
+  }
+
+  function estimateDateLabel(est) {
+    if (est.estimateDate) return prettyDate(est.estimateDate);
+    return prettyDate(est.sentAt);
+  }
+
+  function linesTable(lines) {
+    if (!lines || !lines.length) return "";
+    var html = "";
+    var last = "";
+    var showMoney = lines.some(function (ln) { return ln.ext > 0; });
+    lines.forEach(function (ln) {
+      var sec = ln.section || "Items";
+      if (sec !== last) {
+        html += '<tr class="sec"><td colspan="' + (showMoney ? 3 : 2) + '">' + esc(sec) + "</td></tr>";
+        last = sec;
+      }
+      html += "<tr><td>" + esc(ln.name) + '</td><td class="num">' + esc(qty(ln.qty)) + " " + esc(ln.unit) + "</td>" +
+        (showMoney ? '<td class="num">' + (ln.ext ? money(ln.ext) : "") + "</td>" : "") + "</tr>";
+    });
+    return '<table><thead><tr><th>Item</th><th class="num">Qty</th>' + (showMoney ? '<th class="num">Amount</th>' : "") + "</tr></thead><tbody>" + html + "</tbody></table>";
+  }
+
+  function priceBits(est) {
+    var rows = [];
+    function add(label, value) { if (value) rows.push([label, money(value)]); }
+    add("Materials", est.materials);
+    add("Material tax", est.matTax);
+    add("Labor, tear-off, equipment, and other", est.laborTotal);
+    add("Guarantee fee", est.warrantyFee);
+    add("Cost", est.cost);
+    if (est.marginPct) rows.push(["Overhead and profit (" + est.marginPct + "%)", money(est.markup)]);
+    if (!rows.length) return "";
+    return rows.map(function (r) { return '<div class="kv"><span>' + esc(r[0]) + "</span><b>" + esc(r[1]) + "</b></div>"; }).join("") +
+      '<div class="kv"><span>Total</span><b>' + money(est.total) + "</b></div>";
+  }
+
+  function renderEstimates(c) {
+    if (!c.estimates.length) {
+      $("estList").innerHTML = '<p class="empty">No estimates yet. Open the <a href="../gaf-tpo/index.html">GAF TPO calculator</a>, price the job, and choose Send to CRM.</p>';
+      return;
+    }
+    var openIds = {};
+    $("estList").querySelectorAll(".est-detail:not([hidden])").forEach(function (el) {
+      var art = el.closest(".est");
+      if (art) openIds[art.getAttribute("data-est")] = true;
+    });
+    $("estList").innerHTML = c.estimates.map(function (est) {
+      var open = !!openIds[est.id];
+      var src = est.source === "gaf-everguard-tpo" ? "../gaf-tpo/index.html"
+        : est.source === "atlas-pinnacle-pristine" ? "../index.html" : "";
+      var facts = [];
+      if (est.projectName) facts.push(["Project", est.projectName]);
+      if (est.customerName) facts.push(["Name on the estimate", est.customerName]);
+      if (est.address) facts.push(["Job address", est.address]);
+      if (est.preparedBy) facts.push(["Prepared by", est.preparedBy]);
+      if (est.attachment) facts.push(["Attachment", est.attachment]);
+      if (est.membraneColor) facts.push(["Color", est.membraneColor]);
+      if (est.warrantyLabel) facts.push(["Guarantee", est.warrantyLabel]);
+      if (est.insulation) facts.push(["Insulation", est.insulation]);
+      if (est.roofSqFt) facts.push(["Roof area", qty(est.roofSqFt) + " sq ft"]);
+      return '<article class="est" data-est="' + esc(est.id) + '">' +
+        '<div class="when">' + esc(est.sourceLabel || "Estimate") + " · " + esc(estimateDateLabel(est)) +
+        (est.sentAt ? " · saved " + esc(prettyWhen(est.sentAt)) : "") + "</div>" +
+        (est.projectName ? "<div>" + esc(est.projectName) + "</div>" : "") +
+        '<div class="nums"><div><span>Total price</span><b>' + money(est.total) + "</b></div>" +
+        '<div><span>Roof size</span><b>' + squares(est.roofSquares) + " sq</b></div>" +
+        (est.pricePerSquare ? '<div><span>Price per square</span><b>' + money(est.pricePerSquare) + "</b></div>" : "") +
+        "</div>" +
+        (est.system ? "<div>" + esc(est.system) + "</div>" : "") +
+        '<div class="row-actions" style="margin-top:8px;">' +
+        '<button type="button" class="btn secondary small" data-toggle-est="' + esc(est.id) + '">' + (open ? "Hide details" : "View details") + "</button>" +
+        '<button type="button" class="btn secondary small" data-del-est="' + esc(est.id) + '">Remove</button>' +
+        (src ? '<a class="btn secondary small" href="' + src + '">Open calculator</a>' : "") +
+        "</div>" +
+        '<div class="est-detail"' + (open ? "" : " hidden") + ">" +
+        facts.map(function (f) { return '<div class="kv"><span>' + esc(f[0]) + "</span><b>" + esc(f[1]) + "</b></div>"; }).join("") +
+        priceBits(est) + linesTable(est.lines) +
+        "</div></article>";
+    }).join("");
+  }
+
+  function showList() {
+    openId = null;
+    $("listView").hidden = false;
+    $("detailView").hidden = true;
+    banner();
+    renderList();
+  }
+
+  function showDetail(c) {
+    $("listView").hidden = true;
+    $("detailView").hidden = false;
+    $("sampleBanner").hidden = true;
+    if (openId !== c.id) {
+      openId = c.id;
+      fillFields(c);
+      $("noteText").value = "";
+    } else {
+      ["prospectStatus", "qualified", "converted", "estimateDelivered", "estimateDeliveredDate"].forEach(function (k) {
+        var el = document.querySelector('#detailView [data-field="' + k + '"]');
+        if (el && document.activeElement !== el) el.value = c[k] == null ? "" : c[k];
+      });
+      syncDeliveredUi();
+    }
+    renderNotes(c);
+    renderEstimates(c);
+    contactLinks(c);
+  }
+
+  function draw() {
+    var r = route();
+    if (r.name === "detail") {
+      var c = find(r.id);
+      if (!c) { location.hash = "#/"; return; }
+      showDetail(c);
+    } else showList();
+  }
+
+  function current() { return openId ? find(openId) : null; }
+
+  $("detailView").addEventListener("input", onField);
+  $("detailView").addEventListener("change", onField);
+  function onField(e) {
+    var el = e.target;
+    var key = el.getAttribute("data-field");
+    var c = current();
+    if (!key || !c) return;
+    c[key] = el.value;
+    if (key === "estimateDelivered") {
+      if (c.estimateDelivered === "Yes") {
+        if (!c.estimateDeliveredDate) {
+          c.estimateDeliveredDate = S.today();
+          $("estimateDeliveredDate").value = c.estimateDeliveredDate;
+        }
+      } else c.estimateDeliveredDate = "";
+      syncDeliveredUi();
+    }
+    c.updatedAt = new Date().toISOString();
+    try { S.save(db); showSaved(); }
+    catch (err) { $("saveState").textContent = "Could not save on this computer."; }
+    if (key === "phone" || key === "email") contactLinks(c);
+  }
+
+  $("backBtn").addEventListener("click", function () {
+    var c = current();
+    if (c && S.isBlankCustomer(c)) S.deleteCustomer(db, c.id);
+    location.hash = "#/";
+  });
+
+  $("addBtn").addEventListener("click", function () {
+    var c = S.blankCustomer();
+    db.customers.unshift(c);
+    S.save(db);
+    location.hash = "#/c/" + encodeURIComponent(c.id);
+  });
+
+  $("addNoteBtn").addEventListener("click", function () {
+    var c = current();
+    if (!c) return;
+    var text = $("noteText").value;
+    if (!String(text || "").replace(/^\s+|\s+$/g, "")) return;
+    S.addNote(db, c.id, text);
+    $("noteText").value = "";
+    renderNotes(c);
+    showSaved();
+  });
+
+  $("notesList").addEventListener("click", function (e) {
+    var btn = e.target.closest("[data-del-note]");
+    if (!btn) return;
+    var c = current();
+    if (!c) return;
+    ask("Delete this note?", "The note is removed from this customer.", "Delete note", function () {
+      S.deleteNote(db, c.id, btn.getAttribute("data-del-note"));
+      renderNotes(c);
+      showSaved();
+    });
+  });
+
+  $("estList").addEventListener("click", function (e) {
+    var toggle = e.target.closest("[data-toggle-est]");
+    if (toggle) {
+      var box = toggle.closest(".est").querySelector(".est-detail");
+      box.hidden = !box.hidden;
+      toggle.textContent = box.hidden ? "View details" : "Hide details";
+      return;
+    }
+    var del = e.target.closest("[data-del-est]");
+    if (!del) return;
+    var c = current();
+    if (!c) return;
+    ask("Remove this estimate?", "The customer stays. Only this copy of the estimate is removed.", "Remove estimate", function () {
+      S.removeEstimate(db, c.id, del.getAttribute("data-del-est"));
+      renderEstimates(c);
+      showSaved();
+    });
+  });
+
+  $("deleteBtn").addEventListener("click", function () {
+    var c = current();
+    if (!c) return;
+    ask("Delete " + displayName(c) + "?", "Notes and estimates on this record are deleted too. Export a backup first if you might need them.", "Delete customer", function () {
+      S.deleteCustomer(db, c.id);
+      location.hash = "#/";
+    });
+  });
+
+  $("dismissSamples").addEventListener("click", function () {
+    db.hideSampleBanner = true;
+    S.save(db);
+    banner();
+  });
+
+  ["search", "statusFilter", "kindFilter"].forEach(function (id) {
+    $(id).addEventListener("input", renderList);
+    $(id).addEventListener("change", renderList);
+  });
+
+  function download(filename, text, type) {
+    var blob = new Blob([text], { type: type });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1500);
+  }
+  function stamp() { return S.today(); }
+  $("exportJsonBtn").addEventListener("click", function () {
+    download("roofing-crm-" + stamp() + ".json", S.exportJson(db), "application/json");
+  });
+  $("exportCsvBtn").addEventListener("click", function () {
+    download("roofing-crm-" + stamp() + ".csv", S.exportCsv(db), "text/csv");
+  });
+  $("importBtn").addEventListener("click", function () { $("importFile").click(); });
+  $("importFile").addEventListener("change", function () {
+    var file = $("importFile").files && $("importFile").files[0];
+    $("importFile").value = "";
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      var text = String(reader.result || "");
+      var probe = S.preview(text);
+      if (!probe.ok) {
+        ask("Could not read that file", probe.error || "Try the JSON backup.", "OK", null, true);
+        return;
+      }
+      openImportChoice(text, probe.count);
+    };
+    reader.readAsText(file);
+  });
+
+  function openImportChoice(text, jsonCount) {
+    var countLabel = jsonCount === 1 ? "1 customer" : jsonCount + " customers";
+    openDialog("Import customers",
+      "<p>The file has " + esc(countLabel) + ". You currently have " + db.customers.length + ".</p>" +
+      '<div class="row-actions"><button type="button" class="btn" id="importReplace">Replace my list</button>' +
+      '<button type="button" class="btn secondary" id="importAdd">Add to my list</button>' +
+      '<button type="button" class="btn secondary" id="importCancel">Cancel</button></div>' +
+      '<p class="hint">Replace is what you want when you are restoring a backup on another computer.</p>',
+      function () {
+        $("importCancel").addEventListener("click", closeDialog);
+        $("importAdd").addEventListener("click", function () { runImport(text, "add"); });
+        $("importReplace").addEventListener("click", function () { runImport(text, "replace"); });
+      });
+  }
+
+  function runImport(text, mode) {
+    var result = S.importText(db, text, mode);
+    if (!result.ok) {
+      openDialog("Could not import", "<p>" + esc(result.error) + '</p><div class="row-actions"><button type="button" class="btn" id="importOk">OK</button></div>', function () {
+        $("importOk").addEventListener("click", closeDialog);
+      });
+      return;
+    }
+    db = result.db;
+    closeDialog();
+    if (location.hash && location.hash !== "#/" && location.hash !== "#") location.hash = "#/";
+    else draw();
+  }
+
+  function ask(title, message, confirmLabel, onYes, infoOnly) {
+    openDialog(title, "<p>" + esc(message) + '</p><div class="row-actions">' +
+      (infoOnly ? "" : '<button type="button" class="btn danger" id="askYes">' + esc(confirmLabel) + "</button>") +
+      '<button type="button" class="btn secondary" id="askNo">' + (infoOnly ? "OK" : "Cancel") + "</button></div>",
+      function () {
+        $("askNo").addEventListener("click", closeDialog);
+        if (!infoOnly) $("askYes").addEventListener("click", function () { closeDialog(); onYes(); });
+      });
+  }
+
+  function openDialog(title, bodyHtml, onReady) {
+    $("dialogTitle").textContent = title;
+    $("dialogBody").innerHTML = bodyHtml;
+    $("dialog").hidden = false;
+    if (onReady) onReady();
+    var focus = $("dialogBody").querySelector("input, select, button");
+    if (focus) focus.focus();
+  }
+  function closeDialog() { $("dialog").hidden = true; $("dialogBody").innerHTML = ""; }
+
+  $("dialog").addEventListener("click", function (e) { if (e.target === $("dialog")) closeDialog(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("dialog").hidden) closeDialog(); });
+
+  function handoffSummary(est) {
+    return '<div class="sum"><div class="when">' + esc(est.sourceLabel || "Estimate") + "</div>" +
+      "<b>" + money(est.total) + "</b> · " + squares(est.roofSquares) + " squares<br>" +
+      esc(est.system || "") +
+      (est.projectName ? "<br>" + esc(est.projectName) : "") +
+      (est.address ? "<br>" + esc(est.address) : "") + "</div>";
+  }
+
+  function openHandoff() {
+    var est = pending;
+    var options = db.customers.slice().sort(function (a, b) {
+      return displayName(a).localeCompare(displayName(b));
+    }).map(function (c) {
+      return '<option value="' + esc(c.id) + '">' + esc(displayName(c)) + (c.contactName && c.company ? " — " + esc(c.contactName) : "") + "</option>";
+    }).join("");
+    var match = "";
+    var want = (est.customerName || "").replace(/^\s+|\s+$/g, "").toLowerCase();
+    if (want) {
+      db.customers.forEach(function (c) {
+        if (!match && (c.company || "").replace(/^\s+|\s+$/g, "").toLowerCase() === want) match = c.id;
+        if (!match && (c.contactName || "").replace(/^\s+|\s+$/g, "").toLowerCase() === want) match = c.id;
+      });
+    }
+    var has = db.customers.length > 0;
+    openDialog("Save this estimate",
+      handoffSummary(est) +
+      (has ? '<label class="check"><input type="radio" name="who" value="existing"' + (match ? " checked" : "") + "> Save to an existing customer</label>" +
+        '<div class="field" id="pickWrap"><select id="pickCustomer">' + options + "</select></div>" : "") +
+      '<label class="check"><input type="radio" name="who" value="new"' + (match ? "" : " checked") + "> Create a new customer</label>" +
+      '<div id="newWrap" class="grid">' +
+      field("newCompany", "Company", est.customerName || "", "text") +
+      field("newContact", "Contact name", "", "text") +
+      field("newPhone", "Phone", "", "tel") +
+      field("newEmail", "Email", "", "email") +
+      '</div><div class="field" style="margin-top:10px;"><label for="newAddress">Property / job address</label>' +
+      '<input id="newAddress" type="text" value="' + esc(est.address || "") + '"></div>' +
+      '<div class="row-actions" style="margin-top:12px;"><button type="button" class="btn" id="saveHandoff">Save to customer</button>' +
+      '<button type="button" class="btn secondary" id="cancelHandoff">Don\'t save</button></div>',
+      function () {
+        if (match) $("pickCustomer").value = match;
+        function syncWho() {
+          var who = document.querySelector('#dialog input[name="who"]:checked');
+          var mode = who ? who.value : "new";
+          if ($("pickWrap")) $("pickWrap").hidden = mode !== "existing";
+          $("newWrap").hidden = mode !== "new";
+          $("newAddress").parentElement.hidden = mode !== "new";
+        }
+        document.querySelectorAll('#dialog input[name="who"]').forEach(function (r) { r.addEventListener("change", syncWho); });
+        syncWho();
+        $("cancelHandoff").addEventListener("click", function () { pending = null; closeDialog(); });
+        $("saveHandoff").addEventListener("click", saveHandoff);
+      });
+  }
+
+  function field(id, label, value, type) {
+    return '<div class="field"><label for="' + id + '">' + label + '</label><input id="' + id + '" type="' + type + '" value="' + esc(value) + '"></div>';
+  }
+
+  function saveHandoff() {
+    var est = pending;
+    if (!est) return;
+    var who = document.querySelector('#dialog input[name="who"]:checked');
+    var mode = who ? who.value : "new";
+    var customer;
+    if (mode === "existing") {
+      customer = find($("pickCustomer").value);
+      if (!customer) return;
+    } else {
+      var company = $("newCompany").value.replace(/^\s+|\s+$/g, "");
+      if (!company) { $("newCompany").focus(); return; }
+      customer = S.blankCustomer({
+        company: company,
+        contactName: $("newContact").value,
+        phone: $("newPhone").value,
+        email: $("newEmail").value,
+        address: $("newAddress").value
+      });
+      db.customers.unshift(customer);
+      S.save(db);
+    }
+    S.attachEstimate(db, customer.id, est);
+    pending = null;
+    closeDialog();
+    location.hash = "#/c/" + encodeURIComponent(customer.id);
+  }
+
+  window.addEventListener("hashchange", draw);
+  window.addEventListener("storage", function (e) {
+    if (e.key !== S.KEY) return;
+    var fresh = S.load();
+    if (fresh) db = fresh;
+    var typing = document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+    if (!typing) draw();
+  });
+
+  if ((location.hash || "").indexOf("#handoff=") === 0) {
+    try { pending = S.decodeHandoff(location.hash.slice("#handoff=".length)); }
+    catch (err) { pending = null; }
+    try { history.replaceState(null, "", location.pathname + location.search + "#/"); }
+    catch (err2) { location.hash = "#/"; }
+  }
+
+  draw();
+  if (pending) openHandoff();
+})();
+</script>
+</body>
+</html>

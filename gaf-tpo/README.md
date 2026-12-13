@@ -5,9 +5,10 @@ A single-file takeoff and pricing tool for low-slope commercial roofs with a **G
 - **File:** `index.html` (HTML, CSS and JavaScript in one file, no libraries or CDNs, neutral branding)
 - **Runs:** by double-clicking the file, on a phone, or on GitHub Pages in a subfolder (for example `/gaf-tpo/`)
 - **Saves:** inputs and prices automatically in the browser (localStorage)
+- **CRM:** **Send to CRM** files the finished estimate on a customer in the [commercial roofing CRM](../crm/index.html). Quantities and prices are not changed. See below.
 - **Sibling:** the page links back to the Atlas Pinnacle Pristine estimator at `../`. It uses the same look, layout and workflow.
 
-Only `index.html` is needed to deploy. `research/` (text extracted from the GAF documents) and `test/` (headless test scripts and screenshots) are for reference.
+Only `index.html` is needed to run the takeoff. Send to CRM also uses the shared store at `../crm/crm-store.js` and the CRM page. `research/` (text extracted from the GAF documents) and `test/` (headless test scripts and screenshots) are for reference.
 
 ## How to use
 
@@ -23,6 +24,7 @@ Only `index.html` is needed to deploy. `research/` (text extracted from the GAF 
 7. **Product coverage settings:** every spec and assumption the math uses (roll length, laps, adhesive coverage, piece lengths, waste, and so on). Items that GAF does not publish are marked in amber as unverified.
 8. **Pricing:** every unit price starts blank. Enter material prices, install labor $/sq, flashing labor $/LF, tear-off $/sq/layer, wet-insulation $/sq ft, disposal, equipment/crane, permit, GAF guarantee fee, sales tax and margin. **Price = cost / (1 - margin).** The total and $/sq show on the right.
 9. **Print / Save as PDF:** a customer-friendly estimate with project details, system summary, scope and materials, total, price per square, notes and signature lines. Tick "Show price breakdown" to include the cost lines.
+10. **Send to CRM:** saves this estimate onto a customer. Pick someone already in the CRM, or create one (company, contact, phone, email, and job address). The CRM record then shows the total price, roof size in squares, system, and date, and you can open the material list. Estimate delivered is set to Yes with today's date. Open both pages from the same site (this folder's web server, or GitHub Pages) so the customer list is shared. If you double-clicked this file instead, Send to CRM opens the CRM with the estimate ready to attach. Details are in the [repo README](../README.md).
 
 ## Specs used and sources
 
