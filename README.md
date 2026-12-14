@@ -99,3 +99,7 @@ Two ways to send it:
 - From a double-clicked file, send the browser to `crm/index.html#handoff=` plus `RoofCrmStore.encodeHandoff(estimate)`. The CRM asks which customer gets the estimate.
 
 `source` should stay a short id. `sourceLabel` is what shows on the record. The GAF page uses `gaf-everguard-tpo` and `GAF EverGuard TPO`.
+
+## Roof tags test
+
+The roof-tags-test folder is a separate static site for marking roof findings with NFC tags. It does not share pages, storage, or data with the estimators, the quote form, or the CRM. How to test it is written in the README file inside that folder.
